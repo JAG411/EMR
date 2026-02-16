@@ -1,0 +1,92 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { drizzle } from "drizzle-orm/d1";
+import * as schema from "./db/drizzle-out/schema"
+import { D1Database } from "@cloudflare/workers-types";
+import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { magicLink } from "better-auth/plugins";
+
+interface SendEmailOptions {
+  to: string;
+  subject: string;
+  text: string;
+  html?: string;
+}
+
+let cachedAuth: ReturnType<typeof createAuth> | null = null
+
+export function getAuth(D1: D1Database): ReturnType<typeof createAuth> {
+    if (!cachedAuth) {
+        cachedAuth = createAuth(D1)
+    }
+    return cachedAuth
+}
+
+export function createAuth(d1: D1Database) {
+  const db = drizzle(d1, { schema })
+
+  return betterAuth({
+    database: drizzleAdapter(db, {
+      provider: 'sqlite',
+      schema: { ...schema },
+    }),
+    user: {
+        additionalFields: {
+            role: {
+                type: ["parent", "staff"],
+                required: true,
+                defaultValue: "parent",
+                input: false,
+            }
+        },
+    },
+    secret: process.env.BETTER_AUTH_SECRET!,
+    baseURL: process.env.BETTER_AUTH_BASE_URL!,
+    emailAndPassword: {
+      enabled: true,
+    },
+    session: {
+        expiresIn: 60 * 60 * 24, // 1 day
+    },
+    plugins: [tanstackStartCookies(), 
+    magicLink({
+        sendMagicLink: async ({ email, token, url }, request) => {
+            console.log(`Sending magic link to ${email}: ${url}`)
+            await sendEmail({
+                to: email,
+                subject: 'Your magic login link',
+                text: `Click the link to sign in: ${url}`,
+            })
+        },
+        disableSignUp: true,
+    })],
+  })
+}
+
+async function sendEmail({ to, subject, text, html }: SendEmailOptions) {
+  // Using Resend (recommended for Cloudflare)
+  console.log(`Sending email to ${to} with subject "${subject}"`)
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: 'onboarding@resend.dev',
+      to,
+      subject,
+      text,
+      html: html || text,
+    }),
+  });
+
+  if (!response.ok) {
+    console.error(`Failed to send email: ${response.status} ${response.statusText}`);
+    throw new Error(`Failed to send email: ${response.statusText}`);
+  }
+
+  console.log(`Email sent to ${to}`);
+
+  return response.json();
+}
