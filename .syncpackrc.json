@@ -1,0 +1,21 @@
+{
+  "source": [
+    "package.json",
+    "packages/*/package.json"
+  ],
+  "versionGroups": [
+    {
+      "label": "Use same version for shared dev dependencies",
+      "packages": ["**"],
+      "dependencies": ["typescript", "vitest", "@biomejs/biome", "@types/node"],
+      "dependencyTypes": ["dev"]
+    },
+    {
+      "label": "Use same version for shared runtime dependencies",
+      "packages": ["**"],
+      "dependencies": ["drizzle-orm", "better-sqlite3", "react", "react-dom", "wrangler"],
+      "dependencyTypes": ["prod"]
+    }
+  ]
+}
+

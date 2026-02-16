@@ -1,0 +1,30 @@
+{
+	"name": "start-concepts",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"packages/*"
+	],
+	"scripts": {
+		"dev": "bun run --filter './packages/*' dev",
+		"build": "bun run --filter './packages/*' build",
+		"test": "bun run --filter './packages/*' test",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
+		"format": "biome format --write .",
+		"typecheck": "bun run --filter './packages/*' typecheck",
+		"check:deps": "node scripts/check-dependencies.js",
+		"deps:list": "bunx syncpack list",
+		"deps:lint": "bunx syncpack list-mismatches",
+		"deps:fix": "bunx syncpack fix-mismatches",
+		"deps:format": "bunx syncpack format"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.3.11",
+		"@types/node": "^25.0.3",
+		"syncpack": "13.0.4",
+		"typescript": "^5.9.3",
+		"vitest": "^4.0.16"
+	}
+}

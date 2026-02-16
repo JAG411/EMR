@@ -1,0 +1,20 @@
+{
+  // Wrangler configuration for application package
+  "name": "start-concepts-application",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "vars": {
+    "ENVIRONMENT": "development",
+    "LOG_LEVEL": "debug"
+  },
+  "logpush": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tanstack_concepts_db_stage",
+      "database_id": "ce139a74-3fe1-42f5-ad8d-75e9b345c8d5",
+      "migrations_dir": "../shared-packages/src/db/drizzle/migrations"
+    }
+  ]
+}

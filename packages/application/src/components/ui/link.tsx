@@ -1,0 +1,26 @@
+/**
+ * TODO: Update this component to use your client-side framework's link
+ * component. We've provided examples of how to do this for Next.js, Remix, and
+ * Inertia.js in the Catalyst documentation:
+ *
+ * https://catalyst.tailwindui.com/docs#client-side-router-integration
+ */
+
+import * as Headless from '@headlessui/react'
+import {Link as RouterLink, type LinkProps as RouterLinkProps} from '@tanstack/react-router'
+import type React from 'react'
+import { forwardRef } from 'react'
+
+export const Link = forwardRef(function Link(
+  { href, className, ...props }: 
+    { href: string | RouterLinkProps['to']; className?: string } & 
+    Omit<RouterLinkProps, 'to' | 'className'> & 
+    React.HTMLAttributes<HTMLAnchorElement>,
+  ref: React.ForwardedRef<HTMLAnchorElement>
+) {
+  return (
+    <Headless.DataInteractive>
+      <RouterLink {...props} ref={ref} to={href} className={className} />
+    </Headless.DataInteractive>
+  )
+})

@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "lib": ["ESNext"],
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "allowSyntheticDefaultImports": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "include": [
+    "packages/**/src/**/*.ts",
+    "packages/**/src/**/*.js",
+    "packages/**/tests/**/*.ts",
+    "packages/**/tests/**/*.js"
+  ],
+  "exclude": ["**/assets/**/*", "node_modules", "dist"]
+}
