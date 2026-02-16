@@ -1,11 +1,16 @@
-import { useState, useRef, useCallback, ChangeEvent, KeyboardEvent, ClipboardEvent } from "react";
+import { useState, useRef, useCallback, ChangeEvent, KeyboardEvent, ClipboardEvent, useEffect } from "react";
 
 const PIN_LENGTH = 6;
 
-export default function PinInput() {
+interface PinInputProps {
+  name?: string;
+  onChange?: (pin: string) => void;
+}
+
+export default function PinInput({ name = "password", onChange }: PinInputProps) {
   const [values, setValues] = useState<string[]>(Array(PIN_LENGTH).fill(""));
-  // const [submitted, setSubmitted] = useState<boolean>(false);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
+  const hiddenInputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = useCallback((index: number, e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -44,8 +49,22 @@ export default function PinInput() {
   const pin = values.join("");
   const isComplete = pin.length === PIN_LENGTH;
 
+  useEffect(() => {
+    onChange?.(pin);
+    if (hiddenInputRef.current) {
+      hiddenInputRef.current.value = pin;
+    }
+  }, [pin, onChange]);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, marginTop: 0, fontFamily: "system-ui, sans-serif" }}>
+      <input
+        ref={hiddenInputRef}
+        type="hidden"
+        name={name}
+        value={pin}
+        required={isComplete}
+      />
       <h2 style={{ margin: 0 }}>Enter PIN</h2>
 
       <div style={{ display: "flex", gap: 8 }} onPaste={handlePaste}>
