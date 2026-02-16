@@ -12,9 +12,10 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "tanstack_concepts_db_stage",
-      "database_id": "ce139a74-3fe1-42f5-ad8d-75e9b345c8d5",
-      "migrations_dir": "../shared-packages/src/db/drizzle/migrations"
+      "database_name": "auth_db",
+      "database_id": "438eb66c-c08f-4ea4-8716-ccec7fcf3877",
+      "migrations_dir": "../shared-packages/src/db/drizzle/migrations",
+      "remote": true
     }
   ]
 }
