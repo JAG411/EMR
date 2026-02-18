@@ -34,7 +34,7 @@
 		"@tanstack/match-sorter-utils": "^8.19.4",
 		"@tanstack/react-devtools": "^0.7.0",
 		"@tanstack/react-form": "^1.0.0",
-		"@tanstack/react-router": "^1.132.0",
+		"@tanstack/react-router": "^1.161.1",
 		"@tanstack/react-router-devtools": "^1.132.0",
 		"@tanstack/react-router-ssr-query": "^1.131.7",
 		"@tanstack/react-start": "^1.132.0",

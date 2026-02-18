@@ -1,9 +1,8 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { signIn } from '../auth'
-import PinInput from '@/components/PinInput'
+import { signIn } from '../../auth'
 
-export const Route = createFileRoute('/loginPin')({
+export const Route = createFileRoute('/_auth/login')({
   component: LoginPage,
 })
 
@@ -25,13 +24,15 @@ function LoginPage() {
         const result = await signIn.magicLink({
           email: formData.get('email') as string,
           callbackURL: "/dashboard",
+        }, {
+          onError: (err) => {
+            console.error('Error during magic link sign-in:', err)
+            setError(err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.')
+          },
+          onSuccess: () => {
+            setSentEmail(true)
+          }
         })
-
-        if (result.error) {
-          setError(result.error.message)
-        } else {
-          setSentEmail(true)
-        }
       } else {
         const result = await signIn.email({ 
           email: formData.get('email') as string,
@@ -39,7 +40,7 @@ function LoginPage() {
         })
 
         if (result.error) {
-          setError(result.error.message)
+          setError(result.error.message ?? null)
         } else {
           navigate({ to: '/dashboard' })
         }
@@ -102,13 +103,32 @@ function LoginPage() {
           required
           className="w-full rounded bg-gray-800 px-4 py-2 text-white"
         />
-        {role === 'parent' && <PinInput name="password" />}
-        <button
-          type="submit"
-          className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-        >
-          {isLoading ? 'Please wait...' : role === 'staff' && sentEmail ? 'Resend Email' : role === 'staff' && !sentEmail ? 'Send Email' : 'Sign In'}
-        </button>
+        {role === 'parent' && (
+          // <PinInput />
+          (<input
+            name="password"
+            type="password"
+            placeholder="Password"
+            required
+            className="w-full rounded bg-gray-800 px-4 py-2 text-white"
+          />)
+        )}
+        {role === 'staff' && sentEmail ? (
+          <button
+            type="submit"
+            className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            onClick={() => navigate({ to: '/resendEmail' })}
+          >
+            Resend Email
+          </button>
+        ) : (
+          <button
+            type="submit"
+            className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+          >
+            {isLoading ? 'Please wait...' : role === 'staff' && sentEmail ? 'Resend Email' : role === 'staff' && !sentEmail ? 'Send Email' : 'Sign In'}
+          </button>
+        )}
         <p className="text-sm text-gray-400">
           {role === 'parent' && (
             <>Don't have an account? <Link to="/signup" className="text-blue-400">Sign up</Link></>

@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
-import { signIn } from '../auth'
+import { signIn } from '../../auth'
 
-export const Route = createFileRoute('/resendEmail')({
+export const Route = createFileRoute('/_auth/resendEmail')({
   component: ResendEmailPage,
 })
 

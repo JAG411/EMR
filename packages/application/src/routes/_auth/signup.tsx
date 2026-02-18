@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { signUp } from '../auth'
+import { signUp } from '../../auth'
 
-export const Route = createFileRoute('/signup')({
+export const Route = createFileRoute('/_auth/signup')({
   component: SignupPage,
 })
 
@@ -22,7 +22,7 @@ function SignupPage() {
     })
 
     if (result.error) {
-      setError(result.error.message)
+      setError(result.error.message ?? null)
     } else {
       navigate({ to: '/login' })
     }

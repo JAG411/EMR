@@ -1,10 +1,11 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./db/drizzle-out/schema"
-import { D1Database } from "@cloudflare/workers-types";
+import { D1Database, fetch } from "@cloudflare/workers-types";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { magicLink } from "better-auth/plugins";
+import { getDB } from "./database";
+import { eq } from "drizzle-orm";
 
 interface SendEmailOptions {
   to: string;
@@ -15,6 +16,7 @@ interface SendEmailOptions {
 
 let cachedAuth: ReturnType<typeof createAuth> | null = null
 
+
 export function getAuth(D1: D1Database): ReturnType<typeof createAuth> {
     if (!cachedAuth) {
         cachedAuth = createAuth(D1)
@@ -23,7 +25,7 @@ export function getAuth(D1: D1Database): ReturnType<typeof createAuth> {
 }
 
 export function createAuth(d1: D1Database) {
-  const db = drizzle(d1, { schema })
+  const db = getDB(d1)
 
   return betterAuth({
     database: drizzleAdapter(db, {
@@ -53,14 +55,36 @@ export function createAuth(d1: D1Database) {
         sendMagicLink: async ({ email, token, url }, request) => {
             console.log(`Sending magic link to ${email}: ${url}`)
             try {
-                await sendEmail({
-                    to: email,
-                    subject: 'Your magic login link',
-                    text: `Click the link to sign in: ${url}`,
-                })
+              const users = await db.select().from(schema.user).where(eq(schema.user.email, email)).limit(1)
+
+              const user = users[0]
+
+              if (!user) {
+                throw new Error("No user found with that email")
+              }
+
+              console.log("User found for magic link: ", user)
+
+              if (user.role !== 'staff') {
+                throw new Error("Verification email is only available for staff accounts")
+              }
+                
+              await sendEmail({
+                  to: email,
+                  subject: 'Your magic login link',
+                  text: `Click the link to sign in: ${url}`,
+              })
             } catch (err) {
-                console.error('Error sending magic link email:', err)
-                throw new Error('Failed to send verification email')
+              // if (err instanceof Error) {
+              //   throw err
+              // }
+              console.error('Error sending magic link email:', err)
+              // throw new Error('Failed to send verification email')
+              throw new Error(
+                err instanceof Error
+                  ? err.message
+                  : "Failed to send verification email"
+              )
             }
         },
         disableSignUp: true,
