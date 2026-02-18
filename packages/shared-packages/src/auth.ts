@@ -52,11 +52,16 @@ export function createAuth(d1: D1Database) {
     magicLink({
         sendMagicLink: async ({ email, token, url }, request) => {
             console.log(`Sending magic link to ${email}: ${url}`)
-            await sendEmail({
-                to: email,
-                subject: 'Your magic login link',
-                text: `Click the link to sign in: ${url}`,
-            })
+            try {
+                await sendEmail({
+                    to: email,
+                    subject: 'Your magic login link',
+                    text: `Click the link to sign in: ${url}`,
+                })
+            } catch (err) {
+                console.error('Error sending magic link email:', err)
+                throw new Error('Failed to send verification email')
+            }
         },
         disableSignUp: true,
     })],
@@ -82,8 +87,16 @@ async function sendEmail({ to, subject, text, html }: SendEmailOptions) {
   });
 
   if (!response.ok) {
-    console.error(`Failed to send email: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to send email: ${response.statusText}`);
+    // console.error(`Failed to send email: ${response.status} ${response.statusText}`);
+    // throw new Error(`Failed to send email: ${response.statusText}`);
+
+    if (response.status === 401) {
+      throw new Error('Email service is not configured properly. Please contact support.');
+    } else if (response.status === 422) {
+      throw new Error('Invalid email address. Please check and try again.');
+    } else {
+      throw new Error('Failed to send email. Please try again later.');
+    }
   }
 
   console.log(`Email sent to ${to}`);

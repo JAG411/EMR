@@ -24,6 +24,8 @@ function LoginPage() {
         const result = await signIn.magicLink({
           email: formData.get('email') as string,
           callbackURL: "/dashboard",
+        }, {
+          
         })
 
         if (result.error) {
@@ -111,12 +113,22 @@ function LoginPage() {
             className="w-full rounded bg-gray-800 px-4 py-2 text-white"
           />
         )}
-        <button
-          type="submit"
-          className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-        >
-          {isLoading ? 'Please wait...' : role === 'staff' && sentEmail ? 'Resend Email' : role === 'staff' && !sentEmail ? 'Send Email' : 'Sign In'}
-        </button>
+        {role === 'staff' && sentEmail ? (
+          <button
+            type="submit"
+            className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            onClick={() => navigate({ to: '/resendEmail' })}
+          >
+            Resend Email
+          </button>
+        ) : (
+          <button
+            type="submit"
+            className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+          >
+            {isLoading ? 'Please wait...' : role === 'staff' && sentEmail ? 'Resend Email' : role === 'staff' && !sentEmail ? 'Send Email' : 'Sign In'}
+          </button>
+        )}
         <p className="text-sm text-gray-400">
           {role === 'parent' && (
             <>Don't have an account? <Link to="/signup" className="text-blue-400">Sign up</Link></>

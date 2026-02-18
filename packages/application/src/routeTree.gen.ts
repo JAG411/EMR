@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TestRouteImport } from './routes/test'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ResendEmailRouteImport } from './routes/resendEmail'
 import { Route as LoginPinRouteImport } from './routes/loginPin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -26,6 +27,11 @@ const TestRoute = TestRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResendEmailRoute = ResendEmailRouteImport.update({
+  id: '/resendEmail',
+  path: '/resendEmail',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginPinRoute = LoginPinRouteImport.update({
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/loginPin': typeof LoginPinRoute
+  '/resendEmail': typeof ResendEmailRoute
   '/signup': typeof SignupRoute
   '/test': typeof TestRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/loginPin': typeof LoginPinRoute
+  '/resendEmail': typeof ResendEmailRoute
   '/signup': typeof SignupRoute
   '/test': typeof TestRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/loginPin': typeof LoginPinRoute
+  '/resendEmail': typeof ResendEmailRoute
   '/signup': typeof SignupRoute
   '/test': typeof TestRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/loginPin'
+    | '/resendEmail'
     | '/signup'
     | '/test'
     | '/api/auth/$'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/loginPin'
+    | '/resendEmail'
     | '/signup'
     | '/test'
     | '/api/auth/$'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/loginPin'
+    | '/resendEmail'
     | '/signup'
     | '/test'
     | '/api/auth/$'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
   LoginPinRoute: typeof LoginPinRoute
+  ResendEmailRoute: typeof ResendEmailRoute
   SignupRoute: typeof SignupRoute
   TestRoute: typeof TestRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -148,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resendEmail': {
+      id: '/resendEmail'
+      path: '/resendEmail'
+      fullPath: '/resendEmail'
+      preLoaderRoute: typeof ResendEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/loginPin': {
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
   LoginPinRoute: LoginPinRoute,
+  ResendEmailRoute: ResendEmailRoute,
   SignupRoute: SignupRoute,
   TestRoute: TestRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
