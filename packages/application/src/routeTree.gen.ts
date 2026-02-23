@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/resetPassword'
 import { Route as AuthResendEmailRouteImport } from './routes/_auth/resendEmail'
+import { Route as AuthNewPasswordRouteImport } from './routes/_auth/newPassword'
 import { Route as AuthLoginPinRouteImport } from './routes/_auth/loginPin'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -49,6 +50,11 @@ const AuthResendEmailRoute = AuthResendEmailRouteImport.update({
   path: '/resendEmail',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthNewPasswordRoute = AuthNewPasswordRouteImport.update({
+  id: '/_auth/newPassword',
+  path: '/newPassword',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthLoginPinRoute = AuthLoginPinRouteImport.update({
   id: '/_auth/loginPin',
   path: '/loginPin',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
+  '/newPassword': typeof AuthNewPasswordRoute
   '/resendEmail': typeof AuthResendEmailRoute
   '/resetPassword': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
+  '/newPassword': typeof AuthNewPasswordRoute
   '/resendEmail': typeof AuthResendEmailRoute
   '/resetPassword': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/loginPin': typeof AuthLoginPinRoute
+  '/_auth/newPassword': typeof AuthNewPasswordRoute
   '/_auth/resendEmail': typeof AuthResendEmailRoute
   '/_auth/resetPassword': typeof AuthResetPasswordRoute
   '/_auth/signup': typeof AuthSignupRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/loginPin'
+    | '/newPassword'
     | '/resendEmail'
     | '/resetPassword'
     | '/signup'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/loginPin'
+    | '/newPassword'
     | '/resendEmail'
     | '/resetPassword'
     | '/signup'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/_auth/login'
     | '/_auth/loginPin'
+    | '/_auth/newPassword'
     | '/_auth/resendEmail'
     | '/_auth/resetPassword'
     | '/_auth/signup'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLoginPinRoute: typeof AuthLoginPinRoute
+  AuthNewPasswordRoute: typeof AuthNewPasswordRoute
   AuthResendEmailRoute: typeof AuthResendEmailRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSignupRoute: typeof AuthSignupRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResendEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/newPassword': {
+      id: '/_auth/newPassword'
+      path: '/newPassword'
+      fullPath: '/newPassword'
+      preLoaderRoute: typeof AuthNewPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth/loginPin': {
       id: '/_auth/loginPin'
       path: '/loginPin'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLoginPinRoute: AuthLoginPinRoute,
+  AuthNewPasswordRoute: AuthNewPasswordRoute,
   AuthResendEmailRoute: AuthResendEmailRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSignupRoute: AuthSignupRoute,

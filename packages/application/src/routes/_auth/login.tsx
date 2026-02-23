@@ -50,17 +50,6 @@ function LoginPage() {
     } finally {
       setIsLoading(false)
     }
-
-    // const result = await signIn.email({
-    //   email: formData.get('email') as string,
-    //   password: formData.get('password') as string,
-    // })
-
-    // if (result.error) {
-    //   setError(result.error.message)
-    // } else {
-    //   navigate({ to: '/' })
-    // }
   }
 
   return (
@@ -105,13 +94,20 @@ function LoginPage() {
         />
         {role === 'parent' && (
           // <PinInput />
-          (<input
-            name="password"
-            type="password"
-            placeholder="Password"
-            required
-            className="w-full rounded bg-gray-800 px-4 py-2 text-white"
-          />)
+          (<>
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+              className="w-full rounded bg-gray-800 px-4 py-2 text-white"
+            />
+            <p className="text-sm text-gray-400">
+              <Link to="/resetPassword" className="text-blue-400">Forgotten Password?</Link>
+            </p>
+          </>)
+          
+          
         )}
         {role === 'staff' && sentEmail ? (
           <button

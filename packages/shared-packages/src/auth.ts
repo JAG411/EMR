@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import * as schema from "./db/drizzle-out/schema"
-import { D1Database, fetch } from "@cloudflare/workers-types";
+import { D1Database } from "@cloudflare/workers-types";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { magicLink } from "better-auth/plugins";
 import { getDB } from "./database";
@@ -46,6 +46,17 @@ export function createAuth(d1: D1Database) {
     baseURL: process.env.BETTER_AUTH_BASE_URL!,
     emailAndPassword: {
       enabled: true,
+      sendResetPassword: async ({ user, token, url }, request) => {
+        await sendEmail({
+          to: user.email,
+          subject: 'Reset your password',
+          text: `Click the link to reset your password: ${url}`,
+        });
+      },
+      onPasswordReset: async ({ user }, request) => {
+        const users = await db.select().from(schema.user).where(eq(schema.user.email, user.email)).limit(1)
+        console.log(`Password reset for user ${user.email}`)
+      }
     },
     session: {
         expiresIn: 60 * 60 * 24, // 1 day
@@ -94,7 +105,7 @@ export function createAuth(d1: D1Database) {
 
 async function sendEmail({ to, subject, text, html }: SendEmailOptions) {
   // Using Resend (recommended for Cloudflare)
-  console.log(`Sending email to ${to} with subject "${subject}"`)
+  console.log(`Sending email to ${to} with subject "${subject}" and text: ${text}`)
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -111,7 +122,7 @@ async function sendEmail({ to, subject, text, html }: SendEmailOptions) {
   });
 
   if (!response.ok) {
-    // console.error(`Failed to send email: ${response.status} ${response.statusText}`);
+    console.error(`Failed to send email: ${response.status} ${response.statusText}`);
     // throw new Error(`Failed to send email: ${response.statusText}`);
 
     if (response.status === 401) {
