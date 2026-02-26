@@ -9,8 +9,10 @@ export const Route = createFileRoute('/_auth/signup')({
 function SignupPage() {
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    setIsLoading(true)
     e.preventDefault()
     setError(null)
     const formData = new FormData(e.currentTarget)
@@ -20,6 +22,8 @@ function SignupPage() {
       email: formData.get('email') as string,
       password: formData.get('password') as string,
     })
+
+    setIsLoading(false)
 
     if (result.error) {
       setError(result.error.message ?? null)
@@ -56,9 +60,10 @@ function SignupPage() {
         />
         <button
           type="submit"
+          disabled={isLoading}
           className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
         >
-          Create Account
+          {isLoading ? "Creating account..." : "Create Account"}
         </button>
         <p className="text-sm text-gray-400">
           Already have an account? <Link to="/login" className="text-blue-400">Sign in</Link>

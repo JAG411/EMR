@@ -12,7 +12,7 @@ export const authMiddleware = createMiddleware().server(
         const headers = getRequestHeaders();
         const session = await auth.api.getSession({ headers })
         if (!session) {
-            throw redirect({ to: "/signup" })
+            throw redirect({ to: "/login" })
         }
         return await next()
     }

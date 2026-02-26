@@ -1,10 +1,48 @@
 import { ThemeToggle } from "./theme-toggle";
+import gencare_logo from "../assets/images/gencare_logo.jpg";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { signOut } from "../auth";
 
 export default function Header() {
+	const router = useRouterState();
+	const currentPath = router.location.pathname;
+	const navigate = useNavigate();
+	const [isSigningOut, setIsSigningOut] = useState(false);
+
+	const showLoginLink = currentPath !== "/login" && currentPath !== "/signup" && currentPath !== "/dashboard";
+	const showSignOutButton = currentPath === "/dashboard";
+
+	const handleSignOut = async () => {
+		setIsSigningOut(true);
+		try {
+			await signOut();
+			navigate({ to: "/login" });
+		} catch (err) {
+			console.error("Error signing out:", err);
+		} finally {
+			setIsSigningOut(false);
+		}
+	}
+
 	return (
 		<header className="p-4 flex items-center bg-gray-800 text-white shadow-lg">
-			Hello World
+			<img src={gencare_logo} alt="GenCare Logo" className="h-12 w-32 ml-4 mr-4" />
 			<ThemeToggle />
+			{showLoginLink && (
+				<Link to="/login" className="ml-4 text-lg font-medium hover:text-gray-300">
+					Login
+				</Link>
+			)}
+			{showSignOutButton && (
+				<button
+					onClick={handleSignOut}
+					disabled={isSigningOut}
+					className="text-lg font-medium hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+				>
+						{isSigningOut ? "Signing out..." : "Sign Out"}
+					</button>
+			)}
 		</header>
 	)
 }
