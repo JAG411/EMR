@@ -13,6 +13,10 @@
 		"./auth": {
 			"types": "./dist/auth.d.ts",
 			"import": "./dist/auth.js"
+		},
+		"./permissions/forms": {
+			"types": "./dist/permissions/forms.d.ts",
+			"import": "./dist/permissions/forms.js"
 		}
 	},
 	"scripts": {

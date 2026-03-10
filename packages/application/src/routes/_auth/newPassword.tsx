@@ -1,107 +1,105 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import PinInput from '@/components/PinInput'
+import gencare_logo from '../../assets/images/gencare_logo.jpg'
 import { resetPassword } from '../../auth'
 
 export const Route = createFileRoute('/_auth/newPassword')({
-  component: RouteComponent,
+	component: RouteComponent,
 })
 
 function RouteComponent() {
-    const navigate = useNavigate()
-    const [error, setError] = useState<string | null>(null)
-    const [isLoading, setIsLoading] = useState(false)
-    const [password, setPassword] = useState('')
-    const [confirmPassword, setConfirmPassword] = useState('')
+	const navigate = useNavigate()
+	const [error, setError] = useState<string | null>(null)
+	const [isLoading, setIsLoading] = useState(false)
+	const [password, setPassword] = useState('')
+	const [confirmPassword, setConfirmPassword] = useState('')
 
-    const token = new URLSearchParams(window.location.search).get("token");
+	const token = new URLSearchParams(window.location.search).get('token')
 
-    if (!token) {
-        setError('Invalid password reset link')
-    }
+	if (!token) {
+		setError('Invalid password reset link')
+	}
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        setError(null)
+	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+		e.preventDefault()
+		setError(null)
 
-        if (password !== confirmPassword) {
-            setError('Passwords do not match')
-            return
-        }
+		if (password !== confirmPassword) {
+			setError('PINs do not match')
+			return
+		}
 
-        if (password.length < 8) {
-            setError('Password must be at least 8 characters')
-            return
-        }
+		if (password.length < 6) {
+			setError('Please enter a complete 6-digit PIN')
+			return
+		}
 
-        setIsLoading(true)
+		setIsLoading(true)
 
-        try {
-            const result = await resetPassword({
-                newPassword: password,
-                token: token || '',
-            })
+		try {
+			const result = await resetPassword({
+				newPassword: password,
+				token: token || '',
+			})
 
-            if (result.error) {
-                setError(result.error.message ?? 'Failed to reset password')
-            } else {
-                navigate({ to: '/login' })
-            }
-        } catch (err) {
-            setError('An unexpected error occurred. Please try again.')
-        } finally {
-            setIsLoading(false)
-        }
-    }
+			if (result.error) {
+				setError(result.error.message ?? 'Failed to reset PIN')
+			} else {
+				navigate({ to: '/login' })
+			}
+		} catch (err) {
+			setError('An unexpected error occurred. Please try again.')
+		} finally {
+			setIsLoading(false)
+		}
+	}
 
-    return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-900">
-        <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 p-8">
-            <div>
-                <h1 className="text-2xl font-bold text-white">Set New Password</h1>
-                <p className="mt-2 text-sm text-gray-400">
-                    Enter your new password below
-                </p>
-            </div>
+	return (
+		<div className="flex min-h-screen items-center justify-center bg-background px-4">
+			<div className="w-full max-w-sm">
+				<div className="mb-8 flex flex-col items-center text-center">
+					<img
+						src={gencare_logo}
+						alt="GenCare"
+						className="h-16 w-auto rounded-lg object-contain"
+					/>
+					<h1 className="mt-4 text-2xl font-bold text-foreground">
+						Set new PIN
+					</h1>
+					<p className="mt-1 text-sm text-muted-foreground">
+						Enter your new 6-digit PIN below
+					</p>
+				</div>
 
-            {error && <p className="text-red-400 text-sm">{error}</p>}
+				<div className="rounded-xl border border-border bg-card p-8 shadow-sm">
+					<form onSubmit={handleSubmit} className="space-y-5">
+						{error && (
+							<p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+								{error}
+							</p>
+						)}
 
-            <input
-            type="password"
-            placeholder="New Password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded bg-gray-800 px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            minLength={8}
-            />
+						<div className="space-y-1">
+							<p className="text-sm font-medium text-muted-foreground">New PIN</p>
+							<PinInput onChange={setPassword} />
+						</div>
 
-            <input
-            type="password"
-            placeholder="Confirm Password"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full rounded bg-gray-800 px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            minLength={8}
-            />
+						<div className="space-y-1">
+							<p className="text-sm font-medium text-muted-foreground">Confirm PIN</p>
+							<PinInput name="confirmPassword" onChange={setConfirmPassword} />
+						</div>
 
-            <div className="text-sm text-gray-400">
-                <p>Password must:</p>
-                <ul className="mt-1 list-inside list-disc space-y-1">
-                    <li className={password.length >= 8 ? 'text-green-400' : ''}>
-                    Be at least 8 characters long
-                    </li>
-                </ul>
-            </div>
-
-            <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-            {isLoading ? 'Resetting...' : 'Reset Password'}
-            </button>
-        </form>
-        </div>
-    )
+						<button
+							type="submit"
+							disabled={isLoading}
+							className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+						>
+							{isLoading ? 'Resetting...' : 'Reset PIN'}
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	)
 }

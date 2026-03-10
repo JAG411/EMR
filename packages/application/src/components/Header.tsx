@@ -1,36 +1,46 @@
-import { ThemeToggle } from "./theme-toggle";
-import gencare_logo from "../assets/images/gencare_logo.jpg";
-import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { signOut } from "../auth";
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { useState } from 'react'
+import gencare_logo from '../assets/images/gencare_logo.jpg'
+import { signOut } from '../auth'
+import { ThemeToggle } from './theme-toggle'
 
 export default function Header() {
-	const router = useRouterState();
-	const currentPath = router.location.pathname;
-	const navigate = useNavigate();
-	const [isSigningOut, setIsSigningOut] = useState(false);
+	const router = useRouterState()
+	const currentPath = router.location.pathname
+	const navigate = useNavigate()
+	const [isSigningOut, setIsSigningOut] = useState(false)
 
-	const showLoginLink = currentPath !== "/login" && currentPath !== "/signup" && currentPath !== "/dashboard";
-	const showSignOutButton = currentPath === "/dashboard";
+	const showLoginLink =
+		currentPath !== '/login' &&
+		currentPath !== '/signup' &&
+		currentPath !== '/dashboard'
+	const showSignOutButton = currentPath === '/dashboard'
 
 	const handleSignOut = async () => {
-		setIsSigningOut(true);
+		setIsSigningOut(true)
 		try {
-			await signOut();
-			navigate({ to: "/login" });
+			await signOut()
+			navigate({ to: '/login' })
 		} catch (err) {
-			console.error("Error signing out:", err);
+			console.error('Error signing out:', err)
 		} finally {
-			setIsSigningOut(false);
+			setIsSigningOut(false)
 		}
 	}
 
 	return (
 		<header className="p-4 flex items-center bg-gray-800 text-white shadow-lg">
-			<img src={gencare_logo} alt="GenCare Logo" className="h-12 w-32 ml-4 mr-4" />
+			<img
+				src={gencare_logo}
+				alt="GenCare Logo"
+				className="h-12 w-32 ml-4 mr-4"
+			/>
 			<ThemeToggle />
 			{showLoginLink && (
-				<Link to="/login" className="ml-4 text-lg font-medium hover:text-gray-300">
+				<Link
+					to="/login"
+					className="ml-4 text-lg font-medium hover:text-gray-300"
+				>
 					Login
 				</Link>
 			)}
@@ -40,8 +50,8 @@ export default function Header() {
 					disabled={isSigningOut}
 					className="text-lg font-medium hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
 				>
-						{isSigningOut ? "Signing out..." : "Sign Out"}
-					</button>
+					{isSigningOut ? 'Signing out...' : 'Sign Out'}
+				</button>
 			)}
 		</header>
 	)

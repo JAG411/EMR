@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as FormRouteImport } from './routes/form'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DatabaseRouteRouteImport } from './routes/database.route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -20,6 +21,11 @@ import { Route as AuthLoginPinRouteImport } from './routes/_auth/loginPin'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
+const FormRoute = FormRouteImport.update({
+  id: '/form',
+  path: '/form',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
+  '/form': typeof FormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
   '/newPassword': typeof AuthNewPasswordRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
+  '/form': typeof FormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
   '/newPassword': typeof AuthNewPasswordRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
+  '/form': typeof FormRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/loginPin': typeof AuthLoginPinRoute
   '/_auth/newPassword': typeof AuthNewPasswordRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/database'
     | '/dashboard'
+    | '/form'
     | '/login'
     | '/loginPin'
     | '/newPassword'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/database'
     | '/dashboard'
+    | '/form'
     | '/login'
     | '/loginPin'
     | '/newPassword'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/database'
     | '/dashboard'
+    | '/form'
     | '/_auth/login'
     | '/_auth/loginPin'
     | '/_auth/newPassword'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DatabaseRouteRoute: typeof DatabaseRouteRoute
   DashboardRoute: typeof DashboardRoute
+  FormRoute: typeof FormRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLoginPinRoute: typeof AuthLoginPinRoute
   AuthNewPasswordRoute: typeof AuthNewPasswordRoute
@@ -162,6 +175,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/form': {
+      id: '/form'
+      path: '/form'
+      fullPath: '/form'
+      preLoaderRoute: typeof FormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -239,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DatabaseRouteRoute: DatabaseRouteRoute,
   DashboardRoute: DashboardRoute,
+  FormRoute: FormRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLoginPinRoute: AuthLoginPinRoute,
   AuthNewPasswordRoute: AuthNewPasswordRoute,

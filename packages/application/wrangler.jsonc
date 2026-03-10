@@ -1,26 +1,24 @@
 {
-	// Wrangler configuration for application package
-	"name": "start-concepts-application",
-	"compatibility_date": "2025-09-02",
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
-	"main": "@tanstack/react-start/server-entry",
-	"vars": {
-		"ENVIRONMENT": "development",
-		"LOG_LEVEL": "debug",
-		"BETTER_AUTH_BASE_URL": "https://start-concepts-application.jamil-ag.workers.dev/",
-		"BETTER_AUTH_SECRET": "hfex62pzSObkwUXnUJNYQYbpOXYjq01J",
-		"RESEND_API_KEY": "re_M8fW9fA2_G1ittqDynhw2MfiVNCy7Wp2R"
-	},
-	"logpush": true,
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "auth_db",
-			"database_id": "438eb66c-c08f-4ea4-8716-ccec7fcf3877",
-			"migrations_dir": "../shared-packages/src/db/drizzle/migrations",
-			"remote": true
-		}
-	]
+  // Wrangler configuration for application package
+  "name": "start-concepts-application",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "vars": {
+    "ENVIRONMENT": "development",
+    "LOG_LEVEL": "debug",
+    "BETTER_AUTH_BASE_URL": "https://start-concepts-application.jamil-ag.workers.dev/",
+    "BETTER_AUTH_SECRET": "hfex62pzSObkwUXnUJNYQYbpOXYjq01J",
+    "RESEND_API_KEY": "re_M8fW9fA2_G1ittqDynhw2MfiVNCy7Wp2R"
+  },
+  "logpush": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "auth_db",
+      "database_id": "438eb66c-c08f-4ea4-8716-ccec7fcf3877",
+      "migrations_dir": "../shared-packages/src/db/drizzle/migrations",
+      "remote": true
+    }
+  ]
 }

@@ -7,20 +7,28 @@
  */
 
 import * as Headless from '@headlessui/react'
-import {Link as RouterLink, type LinkProps as RouterLinkProps} from '@tanstack/react-router'
+import {
+	Link as RouterLink,
+	type LinkProps as RouterLinkProps,
+} from '@tanstack/react-router'
 import type React from 'react'
 import { forwardRef } from 'react'
 
 export const Link = forwardRef(function Link(
-  { href, className, ...props }: 
-    { href: string | RouterLinkProps['to']; className?: string } & 
-    Omit<RouterLinkProps, 'to' | 'className'> & 
-    React.HTMLAttributes<HTMLAnchorElement>,
-  ref: React.ForwardedRef<HTMLAnchorElement>
+	{
+		href,
+		className,
+		...props
+	}: { href: string | RouterLinkProps['to']; className?: string } & Omit<
+		RouterLinkProps,
+		'to' | 'className'
+	> &
+		React.HTMLAttributes<HTMLAnchorElement>,
+	ref: React.ForwardedRef<HTMLAnchorElement>,
 ) {
-  return (
-    <Headless.DataInteractive>
-      <RouterLink {...props} ref={ref} to={href} className={className} />
-    </Headless.DataInteractive>
-  )
+	return (
+		<Headless.DataInteractive>
+			<RouterLink {...props} ref={ref} to={href} className={className} />
+		</Headless.DataInteractive>
+	)
 })

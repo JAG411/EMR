@@ -3,8 +3,7 @@ import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
 import Header from '../components/Header'
-import { THEME_SCRIPT } from '../components/theme-provider'
-import { ThemeProvider } from '../components/theme-provider'
+import { THEME_SCRIPT, ThemeProvider } from '../components/theme-provider'
 
 import appCss from '../styles.css?url'
 
@@ -43,18 +42,18 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<body className="bg-background text-foreground min-h-screen">
 				<ThemeProvider>
 					<Header />
-						{children}
-				<TanStackDevtools
-					config={{
-						position: 'bottom-right',
-					}}
-					plugins={[
-						{
-							name: 'Tanstack Router',
-							render: <TanStackRouterDevtoolsPanel />,
-						},
-					]}
-				/>
+					{children}
+					<TanStackDevtools
+						config={{
+							position: 'bottom-right',
+						}}
+						plugins={[
+							{
+								name: 'Tanstack Router',
+								render: <TanStackRouterDevtoolsPanel />,
+							},
+						]}
+					/>
 					<Scripts />
 				</ThemeProvider>
 			</body>
