@@ -105,7 +105,6 @@ function AdminRolesPage() {
 		permissionId: string,
 		currentlyGranted: boolean,
 	) {
-		if (r.isSystem) return
 		const key = `${r.id}:${permissionId}`
 		setPending(key)
 		await setPermissionFn({
@@ -137,7 +136,7 @@ function AdminRolesPage() {
 				<div>
 					<h1 className="text-2xl font-semibold">Roles & Permissions</h1>
 					<p className="text-sm text-zinc-500 mt-1">
-						Manage role-based access control. System roles cannot be modified.
+						Manage role-based access control.
 					</p>
 				</div>
 				<Button onClick={() => setIsCreating(true)}>Add Role</Button>
