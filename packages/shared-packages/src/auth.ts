@@ -36,9 +36,9 @@ export function createAuth(d1: D1Database) {
 		user: {
 			additionalFields: {
 				role: {
-					type: ['parent', 'staff'],
+					type: 'string',
 					required: true,
-					defaultValue: 'parent',
+					defaultValue: 'role_parent',
 					input: false,
 				},
 			},
@@ -47,8 +47,8 @@ export function createAuth(d1: D1Database) {
 		baseURL: process.env.BETTER_AUTH_BASE_URL,
 		emailAndPassword: {
 			enabled: true,
-      minPasswordLength: 6,
-      maxPasswordLength: 6,
+			minPasswordLength: 6,
+			maxPasswordLength: 6,
 			sendResetPassword: async ({ user, token, url }, request) => {
 				await sendEmail({
 					to: user.email,
@@ -96,9 +96,9 @@ export function createAuth(d1: D1Database) {
 
 						console.log('User found for magic link: ', user)
 
-						if (user.role !== 'staff') {
+						if (user.role !== 'role_staff' && user.role !== 'role_admin') {
 							throw new Error(
-								'Verification email is only available for staff accounts',
+								'Verification email is only available for staff and admin accounts',
 							)
 						}
 

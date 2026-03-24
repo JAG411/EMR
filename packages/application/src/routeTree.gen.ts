@@ -9,10 +9,13 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WriteFormRouteImport } from './routes/writeForm'
 import { Route as FormRouteImport } from './routes/form'
+import { Route as DeleteFormRouteImport } from './routes/deleteForm'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DatabaseRouteRouteImport } from './routes/database.route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/resetPassword'
 import { Route as AuthResendEmailRouteImport } from './routes/_auth/resendEmail'
@@ -20,10 +23,21 @@ import { Route as AuthNewPasswordRouteImport } from './routes/_auth/newPassword'
 import { Route as AuthLoginPinRouteImport } from './routes/_auth/loginPin'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AdminStaffNewRouteImport } from './routes/admin.staff.new'
 
+const WriteFormRoute = WriteFormRouteImport.update({
+  id: '/writeForm',
+  path: '/writeForm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FormRoute = FormRouteImport.update({
   id: '/form',
   path: '/form',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteFormRoute = DeleteFormRouteImport.update({
+  id: '/deleteForm',
+  path: '/deleteForm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -39,6 +53,11 @@ const DatabaseRouteRoute = DatabaseRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRolesRoute = AdminRolesRouteImport.update({
+  id: '/admin/roles',
+  path: '/admin/roles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
@@ -76,31 +95,44 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminStaffNewRoute = AdminStaffNewRouteImport.update({
+  id: '/admin/staff/new',
+  path: '/admin/staff/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
+  '/deleteForm': typeof DeleteFormRoute
   '/form': typeof FormRoute
+  '/writeForm': typeof WriteFormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
   '/newPassword': typeof AuthNewPasswordRoute
   '/resendEmail': typeof AuthResendEmailRoute
   '/resetPassword': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
+  '/admin/roles': typeof AdminRolesRoute
+  '/admin/staff/new': typeof AdminStaffNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
+  '/deleteForm': typeof DeleteFormRoute
   '/form': typeof FormRoute
+  '/writeForm': typeof WriteFormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
   '/newPassword': typeof AuthNewPasswordRoute
   '/resendEmail': typeof AuthResendEmailRoute
   '/resetPassword': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
+  '/admin/roles': typeof AdminRolesRoute
+  '/admin/staff/new': typeof AdminStaffNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
@@ -108,13 +140,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
+  '/deleteForm': typeof DeleteFormRoute
   '/form': typeof FormRoute
+  '/writeForm': typeof WriteFormRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/loginPin': typeof AuthLoginPinRoute
   '/_auth/newPassword': typeof AuthNewPasswordRoute
   '/_auth/resendEmail': typeof AuthResendEmailRoute
   '/_auth/resetPassword': typeof AuthResetPasswordRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/admin/roles': typeof AdminRolesRoute
+  '/admin/staff/new': typeof AdminStaffNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
@@ -123,39 +159,51 @@ export interface FileRouteTypes {
     | '/'
     | '/database'
     | '/dashboard'
+    | '/deleteForm'
     | '/form'
+    | '/writeForm'
     | '/login'
     | '/loginPin'
     | '/newPassword'
     | '/resendEmail'
     | '/resetPassword'
     | '/signup'
+    | '/admin/roles'
+    | '/admin/staff/new'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/database'
     | '/dashboard'
+    | '/deleteForm'
     | '/form'
+    | '/writeForm'
     | '/login'
     | '/loginPin'
     | '/newPassword'
     | '/resendEmail'
     | '/resetPassword'
     | '/signup'
+    | '/admin/roles'
+    | '/admin/staff/new'
     | '/api/auth/$'
   id:
     | '__root__'
     | '/'
     | '/database'
     | '/dashboard'
+    | '/deleteForm'
     | '/form'
+    | '/writeForm'
     | '/_auth/login'
     | '/_auth/loginPin'
     | '/_auth/newPassword'
     | '/_auth/resendEmail'
     | '/_auth/resetPassword'
     | '/_auth/signup'
+    | '/admin/roles'
+    | '/admin/staff/new'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
@@ -163,23 +211,41 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DatabaseRouteRoute: typeof DatabaseRouteRoute
   DashboardRoute: typeof DashboardRoute
+  DeleteFormRoute: typeof DeleteFormRoute
   FormRoute: typeof FormRoute
+  WriteFormRoute: typeof WriteFormRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLoginPinRoute: typeof AuthLoginPinRoute
   AuthNewPasswordRoute: typeof AuthNewPasswordRoute
   AuthResendEmailRoute: typeof AuthResendEmailRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSignupRoute: typeof AuthSignupRoute
+  AdminRolesRoute: typeof AdminRolesRoute
+  AdminStaffNewRoute: typeof AdminStaffNewRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/writeForm': {
+      id: '/writeForm'
+      path: '/writeForm'
+      fullPath: '/writeForm'
+      preLoaderRoute: typeof WriteFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/form': {
       id: '/form'
       path: '/form'
       fullPath: '/form'
       preLoaderRoute: typeof FormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deleteForm': {
+      id: '/deleteForm'
+      path: '/deleteForm'
+      fullPath: '/deleteForm'
+      preLoaderRoute: typeof DeleteFormRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -201,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/roles': {
+      id: '/admin/roles'
+      path: '/admin/roles'
+      fullPath: '/admin/roles'
+      preLoaderRoute: typeof AdminRolesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/signup': {
@@ -252,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/staff/new': {
+      id: '/admin/staff/new'
+      path: '/admin/staff/new'
+      fullPath: '/admin/staff/new'
+      preLoaderRoute: typeof AdminStaffNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -259,13 +339,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DatabaseRouteRoute: DatabaseRouteRoute,
   DashboardRoute: DashboardRoute,
+  DeleteFormRoute: DeleteFormRoute,
   FormRoute: FormRoute,
+  WriteFormRoute: WriteFormRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLoginPinRoute: AuthLoginPinRoute,
   AuthNewPasswordRoute: AuthNewPasswordRoute,
   AuthResendEmailRoute: AuthResendEmailRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSignupRoute: AuthSignupRoute,
+  AdminRolesRoute: AdminRolesRoute,
+  AdminStaffNewRoute: AdminStaffNewRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

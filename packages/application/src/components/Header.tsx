@@ -10,11 +10,14 @@ export default function Header() {
 	const navigate = useNavigate()
 	const [isSigningOut, setIsSigningOut] = useState(false)
 
-	const showLoginLink =
-		currentPath !== '/login' &&
-		currentPath !== '/signup' &&
-		currentPath !== '/dashboard'
-	const showSignOutButton = currentPath === '/dashboard'
+	const isAuthPage =
+		currentPath === '/login' ||
+		currentPath === '/signup' ||
+		currentPath === '/reset-password' ||
+		currentPath === '/new-password' ||
+		currentPath === '/resend-email'
+	const showLoginLink = isAuthPage
+	const showSignOutButton = !isAuthPage
 
 	const handleSignOut = async () => {
 		setIsSigningOut(true)
@@ -30,11 +33,13 @@ export default function Header() {
 
 	return (
 		<header className="p-4 flex items-center bg-gray-800 text-white shadow-lg">
-			<img
-				src={gencare_logo}
-				alt="GenCare Logo"
-				className="h-12 w-32 ml-4 mr-4"
-			/>
+			<button onClick={() => navigate({ to: '/dashboard' })} type="button">
+				<img
+					src={gencare_logo}
+					alt="GenCare Logo"
+					className="h-12 w-32 ml-4 mr-4"
+				/>
+			</button>
 			<ThemeToggle />
 			{showLoginLink && (
 				<Link
@@ -45,6 +50,7 @@ export default function Header() {
 				</Link>
 			)}
 			{showSignOutButton && (
+				// biome-ignore lint/a11y/useButtonType: <explanation>
 				<button
 					onClick={handleSignOut}
 					disabled={isSigningOut}

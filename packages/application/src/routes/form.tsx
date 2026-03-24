@@ -1,35 +1,32 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { authMiddleware } from '../middleware/auth'
-import { getSession } from '../auth'
-import { createServerFn } from '@tanstack/react-start'
-import { redirect } from '@tanstack/react-router'
+import { env } from 'cloudflare:workers'
+import { getAuth } from '@start-concepts/shared-packages/auth'
+import { getDB } from '@start-concepts/shared-packages/database'
 import { readForm } from '@start-concepts/shared-packages/permissions/forms'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
+import { getRequestHeaders } from '@tanstack/react-start/server'
+import { authMiddleware } from '../middleware/auth'
 
 const Server = createServerFn()
-  .middleware([authMiddleware])
-  .handler(async () => {
-    return {authenticated: true}
-  })
+	.middleware([authMiddleware])
+	.handler(async () => {
+		const auth = getAuth(env.DB)
+		const session = await auth.api.getSession({ headers: getRequestHeaders() })
+		const db = getDB(env.DB)
+		const canRead = await readForm(db, session?.user ?? null)
+		if (!canRead) {
+			throw redirect({ to: '/dashboard' })
+		}
+		return { authenticated: true }
+	})
 
 export const Route = createFileRoute('/form')({
-  component: RouteComponent,
-  beforeLoad: async () => {
-    await Server()
-  }
+	component: RouteComponent,
+	beforeLoad: async () => {
+		await Server()
+	},
 })
 
 function RouteComponent() {
-    const navigate = useNavigate()
-    const session = getSession()
-    console.log('Session in RouteComponent:', session)
-    const user = session?.user
-    console.log('Current user:', user)
-    if (!user) {
-      redirect({ to: '/login' })
-    }
-    if (!readForm(user)) {
-        console.log('User does not have permission to read form')
-        navigate({ to: '/dashboard' })
-    }
-  return <div>Read Form</div>
+	return <div>Read Form</div>
 }

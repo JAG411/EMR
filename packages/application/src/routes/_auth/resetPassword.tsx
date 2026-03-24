@@ -64,7 +64,9 @@ function ResetPasswordPage() {
 								/>
 							</svg>
 						</div>
-						<h2 className="text-xl font-bold text-foreground">Check your email</h2>
+						<h2 className="text-xl font-bold text-foreground">
+							Check your email
+						</h2>
 						<p className="text-sm text-muted-foreground">
 							We've sent a PIN reset link to{' '}
 							<span className="font-medium text-foreground">{email}</span>
@@ -131,7 +133,10 @@ function ResetPasswordPage() {
 					</form>
 
 					<p className="mt-5 text-center text-sm text-muted-foreground">
-						<Link to="/login" className="font-medium text-secondary hover:underline">
+						<Link
+							to="/login"
+							className="font-medium text-secondary hover:underline"
+						>
 							← Back to sign in
 						</Link>
 					</p>

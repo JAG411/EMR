@@ -84,7 +84,10 @@ function SignupPage() {
 
 					<p className="mt-5 text-center text-sm text-muted-foreground">
 						Already have an account?{' '}
-						<Link to="/login" className="font-medium text-secondary hover:underline">
+						<Link
+							to="/login"
+							className="font-medium text-secondary hover:underline"
+						>
 							Sign in
 						</Link>
 					</p>

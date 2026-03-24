@@ -81,12 +81,16 @@ function RouteComponent() {
 						)}
 
 						<div className="space-y-1">
-							<p className="text-sm font-medium text-muted-foreground">New PIN</p>
+							<p className="text-sm font-medium text-muted-foreground">
+								New PIN
+							</p>
 							<PinInput onChange={setPassword} />
 						</div>
 
 						<div className="space-y-1">
-							<p className="text-sm font-medium text-muted-foreground">Confirm PIN</p>
+							<p className="text-sm font-medium text-muted-foreground">
+								Confirm PIN
+							</p>
 							<PinInput name="confirmPassword" onChange={setConfirmPassword} />
 						</div>
 

@@ -1,9 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/')({ component: App })
-
-function App() {
-	return (
-		<div className="min-h-screen from-slate-900 via-slate-800 to-slate-900"></div>
-	)
-}
+export const Route = createFileRoute('/')({
+	beforeLoad: () => {
+		throw redirect({ to: '/login' })
+	},
+})

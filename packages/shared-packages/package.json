@@ -14,9 +14,29 @@
 			"types": "./dist/auth.d.ts",
 			"import": "./dist/auth.js"
 		},
+		"./database": {
+			"types": "./dist/database.d.ts",
+			"import": "./dist/database.js"
+		},
 		"./permissions/forms": {
 			"types": "./dist/permissions/forms.d.ts",
 			"import": "./dist/permissions/forms.js"
+		},
+		"./permissions/roles": {
+			"types": "./dist/permissions/roles.d.ts",
+			"import": "./dist/permissions/roles.js"
+		},
+		"./schema": {
+			"types": "./dist/db/drizzle-out/schema.d.ts",
+			"import": "./dist/db/drizzle-out/schema.js"
+		},
+		"./db/roles": {
+			"types": "./dist/db/roleService.d.ts",
+			"import": "./dist/db/roleService.js"
+		},
+		"./db/forms": {
+			"types": "./dist/db/formService.d.ts",
+			"import": "./dist/db/formService.js"
 		}
 	},
 	"scripts": {

@@ -8,6 +8,27 @@
       "when": 1771262772462,
       "tag": "0000_purple_purple_man",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1773162757567,
+      "tag": "0001_slow_vision",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1742688000000,
+      "tag": "0002_form_submission",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1774279808965,
+      "tag": "0003_low_gravity",
+      "breakpoints": true
     }
   ]
 }

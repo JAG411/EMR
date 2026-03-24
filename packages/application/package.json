@@ -29,6 +29,7 @@
 	"dependencies": {
 		"@cloudflare/vite-plugin": "^1.13.8",
 		"@faker-js/faker": "^10.0.0",
+		"@headlessui/react": "^2.2.9",
 		"@start-concepts/shared-packages": "0.0.0",
 		"@tailwindcss/vite": "^4.0.6",
 		"@tanstack/match-sorter-utils": "^8.19.4",
@@ -42,6 +43,7 @@
 		"better-auth": "^1.4.18",
 		"better-sqlite3": "12.5.0",
 		"cloudflare": "5.2.0",
+		"clsx": "^2.1.1",
 		"drizzle-orm": "0.45.1",
 		"lucide-react": "^0.561.0",
 		"react": "^19.2.0",

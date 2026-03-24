@@ -22,38 +22,38 @@ function LoginPage() {
 		const formData = new FormData(e.currentTarget)
 
 		try {
-			if (role === 'staff') {
-				const result = await signIn.magicLink(
-					{
-						email: formData.get('email') as string,
-						callbackURL: '/dashboard',
-					},
-					{
-						onError: err => {
-							console.error('Error during magic link sign-in:', err)
-							setError(
-								err instanceof Error
-									? err.message
-									: 'An unexpected error occurred. Please try again.',
-							)
-						},
-						onSuccess: () => {
-							setSentEmail(true)
-						},
-					},
-				)
-			} else {
-				const result = await signIn.email({
-					email: formData.get('email') as string,
-					password: formData.get('password') as string,
-				})
+			// if (role === 'staff') {
+			// 	const result = await signIn.magicLink(
+			// 		{
+			// 			email: formData.get('email') as string,
+			// 			callbackURL: '/dashboard',
+			// 		},
+			// 		{
+			// 			onError: err => {
+			// 				console.error('Error during magic link sign-in:', err)
+			// 				setError(
+			// 					err instanceof Error
+			// 						? err.message
+			// 						: 'An unexpected error occurred. Please try again.',
+			// 				)
+			// 			},
+			// 			onSuccess: () => {
+			// 				setSentEmail(true)
+			// 			},
+			// 		},
+			// 	)
+			// } else {
+			const result = await signIn.email({
+				email: formData.get('email') as string,
+				password: formData.get('password') as string,
+			})
 
-				if (result.error) {
-					setError(result.error.message ?? null)
-				} else {
-					navigate({ to: '/dashboard' })
-				}
+			if (result.error) {
+				setError(result.error.message ?? null)
+			} else {
+				navigate({ to: '/dashboard' })
 			}
+			// }
 		} catch (err) {
 			setError('An unexpected error occurred. Please try again.')
 		} finally {
@@ -161,7 +161,10 @@ function LoginPage() {
 					{role === 'parent' && (
 						<p className="text-center text-sm text-muted-foreground">
 							Don't have an account?{' '}
-							<Link to="/signup" className="font-medium text-secondary hover:underline">
+							<Link
+								to="/signup"
+								className="font-medium text-secondary hover:underline"
+							>
 								Sign up
 							</Link>
 						</p>

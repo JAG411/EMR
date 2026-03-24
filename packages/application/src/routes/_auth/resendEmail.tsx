@@ -129,7 +129,9 @@ function ResendEmailPage() {
 								</svg>
 							</div>
 
-							<h1 className="text-xl font-bold text-foreground">Check your email</h1>
+							<h1 className="text-xl font-bold text-foreground">
+								Check your email
+							</h1>
 
 							<p className="text-sm text-muted-foreground">
 								Click the link in the email to sign in. The link will expire in
