@@ -29,6 +29,27 @@
       "when": 1774279808965,
       "tag": "0003_low_gravity",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1774369967135,
+      "tag": "0004_closed_captain_universe",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1774456800000,
+      "tag": "0005_intake_forms",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1774621575486,
+      "tag": "0006_brainy_the_stranger",
+      "breakpoints": true
     }
   ]
 }

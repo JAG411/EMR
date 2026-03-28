@@ -37,6 +37,10 @@
 		"./db/forms": {
 			"types": "./dist/db/formService.d.ts",
 			"import": "./dist/db/formService.js"
+		},
+		"./db/patients": {
+			"types": "./dist/db/patientService.d.ts",
+			"import": "./dist/db/patientService.js"
 		}
 	},
 	"scripts": {

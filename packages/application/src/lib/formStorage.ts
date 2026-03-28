@@ -1,9 +1,9 @@
-import type { PartialFormData } from './formTypes'
+import type { PartialIntakeFormData } from './formTypes'
 
 const STORAGE_PREFIX = 'form_draft_'
 
 export const formStorage = {
-	save: (formId: string, data: PartialFormData): void => {
+	save: (formId: string, data: PartialIntakeFormData): void => {
 		try {
 			localStorage.setItem(`${STORAGE_PREFIX}${formId}`, JSON.stringify(data))
 		} catch (error) {
@@ -11,7 +11,7 @@ export const formStorage = {
 		}
 	},
 
-	load: (formId: string): PartialFormData | null => {
+	load: (formId: string): PartialIntakeFormData | null => {
 		try {
 			const data = localStorage.getItem(`${STORAGE_PREFIX}${formId}`)
 			return data ? JSON.parse(data) : null
@@ -30,7 +30,7 @@ export const formStorage = {
 	},
 
 	// localStorage takes precedence over server data
-	merge: (formId: string, serverData: PartialFormData): PartialFormData => {
+	merge: (formId: string, serverData: PartialIntakeFormData): PartialIntakeFormData => {
 		const localData = formStorage.load(formId)
 		return localData ? { ...serverData, ...localData } : serverData
 	},

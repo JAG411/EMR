@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WriteFormRouteImport } from './routes/writeForm'
+import { Route as PatientsRouteImport } from './routes/patients'
 import { Route as FormRouteImport } from './routes/form'
 import { Route as DeleteFormRouteImport } from './routes/deleteForm'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -28,6 +29,11 @@ import { Route as AdminStaffNewRouteImport } from './routes/admin.staff.new'
 const WriteFormRoute = WriteFormRouteImport.update({
   id: '/writeForm',
   path: '/writeForm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PatientsRoute = PatientsRouteImport.update({
+  id: '/patients',
+  path: '/patients',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FormRoute = FormRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/deleteForm': typeof DeleteFormRoute
   '/form': typeof FormRoute
+  '/patients': typeof PatientsRoute
   '/writeForm': typeof WriteFormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/deleteForm': typeof DeleteFormRoute
   '/form': typeof FormRoute
+  '/patients': typeof PatientsRoute
   '/writeForm': typeof WriteFormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/deleteForm': typeof DeleteFormRoute
   '/form': typeof FormRoute
+  '/patients': typeof PatientsRoute
   '/writeForm': typeof WriteFormRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/loginPin': typeof AuthLoginPinRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deleteForm'
     | '/form'
+    | '/patients'
     | '/writeForm'
     | '/login'
     | '/loginPin'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deleteForm'
     | '/form'
+    | '/patients'
     | '/writeForm'
     | '/login'
     | '/loginPin'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deleteForm'
     | '/form'
+    | '/patients'
     | '/writeForm'
     | '/_auth/login'
     | '/_auth/loginPin'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DeleteFormRoute: typeof DeleteFormRoute
   FormRoute: typeof FormRoute
+  PatientsRoute: typeof PatientsRoute
   WriteFormRoute: typeof WriteFormRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLoginPinRoute: typeof AuthLoginPinRoute
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/writeForm'
       fullPath: '/writeForm'
       preLoaderRoute: typeof WriteFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patients': {
+      id: '/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof PatientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/form': {
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DeleteFormRoute: DeleteFormRoute,
   FormRoute: FormRoute,
+  PatientsRoute: PatientsRoute,
   WriteFormRoute: WriteFormRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLoginPinRoute: AuthLoginPinRoute,
