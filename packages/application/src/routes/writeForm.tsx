@@ -206,6 +206,10 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 	return <h3 className="text-sm font-semibold text-zinc-500 uppercase tracking-wide mt-4 mb-2">{children}</h3>
 }
 
+function GroupHeading({ children }: { children: React.ReactNode }) {
+	return <h3 className="text-base font-semibold text-zinc-700 dark:text-zinc-200 mt-6 mb-1 border-b border-zinc-200 dark:border-zinc-700 pb-1">{children}</h3>
+}
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 function RouteComponent() {
@@ -378,21 +382,11 @@ function FormBody({
 							<form.Field name="patient.gender">
 								{field => (
 									<Field label="Gender">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.ssn">
-								{field => (
-									<Field label="SSN">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.medicaidNumber">
-								{field => (
-									<Field label="Medicaid Number">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+									<select value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass}>
+										<option value="">Select...</option>
+										<option value="M">M</option>
+										<option value="F">F</option>
+									</select>
 									</Field>
 								)}
 							</form.Field>
@@ -518,6 +512,27 @@ function FormBody({
 							</form.Field>
 						</div>
 
+						<form.Subscribe selector={state => state.values.medicalHistory.bloodTransfusion}>
+							{bloodTransfusion => bloodTransfusion && (
+								<div className="flex flex-wrap gap-4">
+									<form.Field name="medicalHistory.bloodTransfusionWhen">
+										{field => (
+											<Field label="Blood Transfusion — When">
+												<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. March 2010" />
+											</Field>
+										)}
+									</form.Field>
+									<form.Field name="medicalHistory.bloodTransfusionWhere">
+										{field => (
+											<Field label="Blood Transfusion — Where">
+												<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. General Hospital" />
+											</Field>
+										)}
+									</form.Field>
+								</div>
+							)}
+						</form.Subscribe>
+
 						<SectionHeading>Immunizations</SectionHeading>
 						<div className="flex flex-wrap gap-4">
 							{(['chickenPox', 'measles', 'hiv', 'tuberculosis'] as const).map(name => (
@@ -538,66 +553,72 @@ function FormBody({
 								</Field>
 							)}
 						</form.Field>
-				</div>
 
-				{/* Step 3 – Feeding & Development */}
-				<div hidden={currentStep !== 3}>
-						<h2 className="text-lg font-semibold">Feeding & Development</h2>
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="feeding.formula">
-								{field => (
-									<Field label="Formula">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="feeding.route">
-								{field => (
-									<Field label="Route">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="feeding.frequency">
-								{field => (
-									<Field label="Frequency">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="feeding.breastfedDuration">
-								{field => (
-									<Field label="Breastfed Duration">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-						</div>
-						<div className="flex flex-wrap gap-4">
-							<form.Field name="feeding.breastfed">
-								{field => (
-									<label className="flex items-center gap-2 text-sm">
-										<input type="checkbox" checked={field.state.value ?? false} onChange={e => field.handleChange(e.target.checked)} className={checkboxClass} />
-										Breastfed
-									</label>
-								)}
-							</form.Field>
-							<form.Field name="feeding.formulaFed">
-								{field => (
-									<label className="flex items-center gap-2 text-sm">
-										<input type="checkbox" checked={field.state.value ?? false} onChange={e => field.handleChange(e.target.checked)} className={checkboxClass} />
-										Formula fed
-									</label>
-								)}
-							</form.Field>
-						</div>
-						<form.Field name="feeding.feedingOther">
-							{field => (
-								<Field label="Other Feeding Notes">
-									<textarea rows={2} value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-								</Field>
-							)}
-						</form.Field>
+						<SectionHeading>Feeding &amp; Development</SectionHeading>
+						<form.Subscribe selector={state => ({ breastfed: state.values.feeding.breastfed, formulaFed: state.values.feeding.formulaFed })}>
+							{({ breastfed, formulaFed }) => {
+								const feedingType = breastfed ? 'breastfed' : formulaFed ? 'formula' : 'other'
+								return (
+									<>
+										<div className="flex gap-6 mb-2">
+											{(['breastfed', 'formula', 'other'] as const).map(opt => (
+												<label key={opt} className="flex items-center gap-2 text-sm">
+													<input
+														type="radio"
+														name="feedingType"
+														checked={feedingType === opt}
+														onChange={() => {
+															form.setFieldValue('feeding.breastfed', opt === 'breastfed')
+															form.setFieldValue('feeding.formulaFed', opt === 'formula')
+														}}
+														className={checkboxClass}
+													/>
+													{opt === 'formula' ? 'Formula Fed' : opt.charAt(0).toUpperCase() + opt.slice(1)}
+												</label>
+											))}
+										</div>
+										{feedingType !== 'other' && (
+											<div className="grid grid-cols-2 gap-4">
+												{/* {feedingType === 'formula' && (
+													<form.Field name="feeding.formula">
+														{field => (
+															<Field label="Formula">
+																<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+															</Field>
+														)}
+													</form.Field>
+												)} */}
+												<form.Field name="feeding.frequency">
+													{field => (
+														<Field label="Frequency">
+															<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. every 3 hours" />
+														</Field>
+													)}
+												</form.Field>
+												{feedingType === 'breastfed' && (
+													<form.Field name="feeding.breastfedDuration">
+														{field => (
+															<Field label="Breastfed Duration">
+																<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. 6 months" />
+															</Field>
+														)}
+													</form.Field>
+												)}
+											</div>
+										)}
+										{feedingType === 'other' && (
+											<form.Field name="feeding.feedingOther">
+												{field => (
+													<Field label="Other Feeding Notes">
+														<textarea rows={2} value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+													</Field>
+												)}
+											</form.Field>
+										)}
+									</>
+								)
+							}}
+						</form.Subscribe>
 						<form.Field name="feeding.sleepPatterns">
 							{field => (
 								<Field label="Sleep Patterns">
@@ -605,11 +626,8 @@ function FormBody({
 								</Field>
 							)}
 						</form.Field>
-				</div>
 
-				{/* Step 4 – Medications */}
-				<div hidden={currentStep !== 4}>
-						<h2 className="text-lg font-semibold">Medications</h2>
+						<SectionHeading>Medications</SectionHeading>
 						<form.Field name="medications" mode="array">
 							{field => (
 								<div className="space-y-4">
@@ -641,9 +659,9 @@ function FormBody({
 						</form.Field>
 				</div>
 
-				{/* Step 5 – Household & Guardians */}
-				<div hidden={currentStep !== 5}>
-						<h2 className="text-lg font-semibold">Household & Guardians</h2>
+				{/* Step 3 – Contacts & Care Network */}
+				<div hidden={currentStep !== 3}>
+						<h2 className="text-lg font-semibold">Contacts &amp; Care Network</h2>
 						<SectionHeading>Household Members</SectionHeading>
 						<form.Field name="householdMembers" mode="array">
 							{field => (
@@ -671,8 +689,25 @@ function FormBody({
 									{field.state.value?.map((item, i) => (
 										<div key={(item as {id?: string}).id ?? i} className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
 											<div className="flex justify-between items-center">
+												{/* <label className="flex items-center gap-2 text-sm font-medium"> */}
 												<span className="text-sm font-medium">Guardian {i + 1}</span>
+												<div className="flex items-center gap-3">
+												<form.Field name={`guardians[${i}].isPrimary`}>
+													{f => (
+														<input
+															type="radio"
+															name="primaryGuardian"
+															checked={f.state.value ?? false}
+															onChange={() => field.setValue(field.state.value?.map((g, j) => ({ ...g, isPrimary: j === i })) ?? [])}
+															className={checkboxClass}
+														/>
+													)}
+												</form.Field>
+												{/* Guardian {i + 1}{(item as {isPrimary?: boolean}).isPrimary && <span className="text-xs text-blue-600 font-normal ml-1">(Primary)</span>} */}
+												Primary
+												{/* </label> */}
 												<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500">Remove</button>
+												</div>
 											</div>
 											<div className="grid grid-cols-2 gap-3">
 												<form.Field name={`guardians[${i}].firstName`}>
@@ -700,11 +735,8 @@ function FormBody({
 								</div>
 							)}
 						</form.Field>
-				</div>
 
-				{/* Step 6 – Release Contacts */}
-				<div hidden={currentStep !== 6}>
-						<h2 className="text-lg font-semibold">Release Contacts</h2>
+						<SectionHeading>Release Contacts</SectionHeading>
 						<form.Field name="releaseContacts" mode="array">
 							{field => (
 								<div className="space-y-4">
@@ -742,11 +774,8 @@ function FormBody({
 								</div>
 							)}
 						</form.Field>
-				</div>
 
-				{/* Step 7 – Providers */}
-				<div hidden={currentStep !== 7}>
-						<h2 className="text-lg font-semibold">Providers</h2>
+						<SectionHeading>Providers</SectionHeading>
 						<SectionHeading>Home Care</SectionHeading>
 						<div className="grid grid-cols-3 gap-4">
 							<form.Field name="homeCare.providerName">
@@ -787,11 +816,8 @@ function FormBody({
 						<form.Field name="socialServices.providerName">
 							{f => <Field label="Provider Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
 						</form.Field>
-				</div>
 
-				{/* Step 8 – Physicians */}
-				<div hidden={currentStep !== 8}>
-						<h2 className="text-lg font-semibold">Physicians</h2>
+						<SectionHeading>Physicians</SectionHeading>
 						<form.Field name="physicians" mode="array">
 							{field => (
 								<div className="space-y-4">
@@ -800,14 +826,20 @@ function FormBody({
 											<div className="flex justify-between items-center">
 												<span className="text-sm font-medium">Physician {i + 1}</span>
 												<div className="flex items-center gap-3">
-													<form.Field name={`physicians[${i}].isPrimary`}>
-														{f => (
-															<label className="flex items-center gap-1 text-xs">
-																<input type="checkbox" checked={f.state.value ?? false} onChange={e => f.handleChange(e.target.checked)} className={checkboxClass} />
-																Primary
-															</label>
-														)}
-													</form.Field>
+													{/* <label className="flex items-center gap-1 text-xs"> */}
+														<form.Field name={`physicians[${i}].isPrimary`}>
+															{f => (
+																<input
+																	type="radio"
+																	name="primaryPhysician"
+																	checked={f.state.value ?? false}
+																	onChange={() => field.setValue(field.state.value?.map((p, j) => ({ ...p, isPrimary: j === i })) ?? [])}
+																	className={checkboxClass}
+																/>
+															)}
+														</form.Field>
+														Primary
+													{/* </label> */}
 													<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500">Remove</button>
 												</div>
 											</div>
@@ -839,9 +871,9 @@ function FormBody({
 						</form.Field>
 				</div>
 
-				{/* Step 9 – Diagnoses & Surgeries */}
-				<div hidden={currentStep !== 9}>
-						<h2 className="text-lg font-semibold">Diagnoses & Surgeries</h2>
+				{/* Step 2 continued – Diagnoses, Therapy */}
+				<div hidden={currentStep !== 2}>
+						<GroupHeading>Diagnoses &amp; Surgeries</GroupHeading>
 						<SectionHeading>Hospital Info</SectionHeading>
 						<div className="grid grid-cols-2 gap-4">
 							<form.Field name="hospitalInfo.hospitalOfChoice">
@@ -915,11 +947,8 @@ function FormBody({
 								</div>
 							)}
 						</form.Field>
-				</div>
 
-				{/* Step 10 – Therapy */}
-				<div hidden={currentStep !== 10}>
-						<h2 className="text-lg font-semibold">Therapy Evaluations</h2>
+						<SectionHeading>Therapy Evaluations</SectionHeading>
 						<form.Field name="therapyEvaluations" mode="array">
 							{field => (
 								<div className="space-y-4">
@@ -948,32 +977,73 @@ function FormBody({
 						</form.Field>
 				</div>
 
-				{/* Step 11 – Insurance & Referral */}
-				<div hidden={currentStep !== 11}>
+				{/* Step 4 – Insurance & Referral */}
+				<div hidden={currentStep !== 4}>
 						<h2 className="text-lg font-semibold">Insurance & Referral</h2>
 						<SectionHeading>Insurance</SectionHeading>
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="insurance.primaryType">
-								{f => (
-									<Field label="Primary Type">
-										<select value={f.state.value ?? ''} onChange={e => f.handleChange((e.target.value || null) as 'medicaid' | 'private' | null)} className={inputClass}>
-											<option value="">— Select —</option>
-											<option value="medicaid">Medicaid</option>
-											<option value="private">Private</option>
-										</select>
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="insurance.primaryMedicaidNumber">
-								{f => <Field label="Medicaid Number"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="insurance.primaryProviderName">
-								{f => <Field label="Primary Provider"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="insurance.secondaryProviderName">
-								{f => <Field label="Secondary Provider"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-						</div>
+						<form.Field name="insurance.primaryType">
+							{f => (
+								<div className="flex gap-6 mb-2">
+									{(['medicaid', 'private'] as const).map(opt => (
+										<label key={opt} className="flex items-center gap-2 text-sm capitalize">
+											<input
+												type="radio"
+												name="insurancePrimaryType"
+												checked={f.state.value === opt}
+												onChange={() => {
+													f.handleChange(opt)
+													form.setFieldValue('insurance.primaryProviderName', opt === 'medicaid' ? 'Medicaid' : '')
+												}}
+												className={checkboxClass}
+											/>
+											{opt.charAt(0).toUpperCase() + opt.slice(1)}
+										</label>
+									))}
+								</div>
+							)}
+						</form.Field>
+						<form.Subscribe selector={state => state.values.insurance.primaryType}>
+							{primaryType => (
+								<>
+									{primaryType === 'medicaid' && (
+										<div className="grid grid-cols-2 gap-4">
+											<form.Field name="patient.ssn">
+												{field => (
+													<Field label="SSN">
+														<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name="patient.medicaidNumber">
+												{field => (
+													<Field label="Medicaid Number">
+														<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+													</Field>
+												)}
+											</form.Field>
+											{/* <form.Field name="insurance.primaryMedicaidNumber">
+												{f => <Field label="Insurance Medicaid Number"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+											</form.Field> */}
+										</div>
+									)}
+									<div className="grid grid-cols-2 gap-4 mt-2">
+										<form.Field name="insurance.primaryProviderName">
+											{f => (
+												<Field label="Primary Provider">
+													{primaryType === 'medicaid'
+														? <input type="text" value="Medicaid" readOnly className={`${inputClass} bg-zinc-100 dark:bg-zinc-700 text-zinc-500 cursor-not-allowed`} />
+														: <input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} placeholder="Provider name" />
+													}
+												</Field>
+											)}
+										</form.Field>
+										<form.Field name="insurance.secondaryProviderName">
+											{f => <Field label="Secondary Provider"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+										</form.Field>
+									</div>
+								</>
+							)}
+						</form.Subscribe>
 						<form.Field name="insurance.insuranceNotes">
 							{f => <Field label="Notes"><textarea rows={2} value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
 						</form.Field>

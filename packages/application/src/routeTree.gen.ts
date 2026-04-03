@@ -10,8 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WriteFormRouteImport } from './routes/writeForm'
+import { Route as ReadFormRouteImport } from './routes/readForm'
 import { Route as PatientsRouteImport } from './routes/patients'
-import { Route as FormRouteImport } from './routes/form'
 import { Route as DeleteFormRouteImport } from './routes/deleteForm'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DatabaseRouteRouteImport } from './routes/database.route'
@@ -31,14 +31,14 @@ const WriteFormRoute = WriteFormRouteImport.update({
   path: '/writeForm',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReadFormRoute = ReadFormRouteImport.update({
+  id: '/readForm',
+  path: '/readForm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatientsRoute = PatientsRouteImport.update({
   id: '/patients',
   path: '/patients',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FormRoute = FormRouteImport.update({
-  id: '/form',
-  path: '/form',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeleteFormRoute = DeleteFormRouteImport.update({
@@ -112,8 +112,8 @@ export interface FileRoutesByFullPath {
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
   '/deleteForm': typeof DeleteFormRoute
-  '/form': typeof FormRoute
   '/patients': typeof PatientsRoute
+  '/readForm': typeof ReadFormRoute
   '/writeForm': typeof WriteFormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
@@ -130,8 +130,8 @@ export interface FileRoutesByTo {
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
   '/deleteForm': typeof DeleteFormRoute
-  '/form': typeof FormRoute
   '/patients': typeof PatientsRoute
+  '/readForm': typeof ReadFormRoute
   '/writeForm': typeof WriteFormRoute
   '/login': typeof AuthLoginRoute
   '/loginPin': typeof AuthLoginPinRoute
@@ -149,8 +149,8 @@ export interface FileRoutesById {
   '/database': typeof DatabaseRouteRoute
   '/dashboard': typeof DashboardRoute
   '/deleteForm': typeof DeleteFormRoute
-  '/form': typeof FormRoute
   '/patients': typeof PatientsRoute
+  '/readForm': typeof ReadFormRoute
   '/writeForm': typeof WriteFormRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/loginPin': typeof AuthLoginPinRoute
@@ -169,8 +169,8 @@ export interface FileRouteTypes {
     | '/database'
     | '/dashboard'
     | '/deleteForm'
-    | '/form'
     | '/patients'
+    | '/readForm'
     | '/writeForm'
     | '/login'
     | '/loginPin'
@@ -187,8 +187,8 @@ export interface FileRouteTypes {
     | '/database'
     | '/dashboard'
     | '/deleteForm'
-    | '/form'
     | '/patients'
+    | '/readForm'
     | '/writeForm'
     | '/login'
     | '/loginPin'
@@ -205,8 +205,8 @@ export interface FileRouteTypes {
     | '/database'
     | '/dashboard'
     | '/deleteForm'
-    | '/form'
     | '/patients'
+    | '/readForm'
     | '/writeForm'
     | '/_auth/login'
     | '/_auth/loginPin'
@@ -224,8 +224,8 @@ export interface RootRouteChildren {
   DatabaseRouteRoute: typeof DatabaseRouteRoute
   DashboardRoute: typeof DashboardRoute
   DeleteFormRoute: typeof DeleteFormRoute
-  FormRoute: typeof FormRoute
   PatientsRoute: typeof PatientsRoute
+  ReadFormRoute: typeof ReadFormRoute
   WriteFormRoute: typeof WriteFormRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLoginPinRoute: typeof AuthLoginPinRoute
@@ -247,18 +247,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WriteFormRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/readForm': {
+      id: '/readForm'
+      path: '/readForm'
+      fullPath: '/readForm'
+      preLoaderRoute: typeof ReadFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patients': {
       id: '/patients'
       path: '/patients'
       fullPath: '/patients'
       preLoaderRoute: typeof PatientsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/form': {
-      id: '/form'
-      path: '/form'
-      fullPath: '/form'
-      preLoaderRoute: typeof FormRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/deleteForm': {
@@ -360,8 +360,8 @@ const rootRouteChildren: RootRouteChildren = {
   DatabaseRouteRoute: DatabaseRouteRoute,
   DashboardRoute: DashboardRoute,
   DeleteFormRoute: DeleteFormRoute,
-  FormRoute: FormRoute,
   PatientsRoute: PatientsRoute,
+  ReadFormRoute: ReadFormRoute,
   WriteFormRoute: WriteFormRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLoginPinRoute: AuthLoginPinRoute,

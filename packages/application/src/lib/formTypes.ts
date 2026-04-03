@@ -67,6 +67,7 @@ export interface HouseholdMemberEntry {
 export interface GuardianEntry {
 	id?: string
 	orderIndex: number
+	isPrimary?: boolean
 	firstName: string
 	lastName?: string | null
 	relationship?: string | null

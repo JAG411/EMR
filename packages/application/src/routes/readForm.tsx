@@ -20,7 +20,7 @@ const Server = createServerFn()
 		return { authenticated: true }
 	})
 
-export const Route = createFileRoute('/form')({
+export const Route = createFileRoute('/readForm')({
 	component: RouteComponent,
 	beforeLoad: async () => {
 		await Server()
