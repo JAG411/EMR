@@ -121,7 +121,10 @@ export const patientsRelations = relations(patients, ({ one, many }) => ({
 	surgeries: many(patientSurgeries),
 	physicians: many(patientPhysicians),
 	therapyEvaluations: many(therapyEvaluations),
-	intakeForm: one(intakeForms, { fields: [patients.id], references: [intakeForms.patientId] }),
+	intakeForm: one(intakeForms, {
+		fields: [patients.id],
+		references: [intakeForms.patientId],
+	}),
 }))
 
 export const patientFeedingRelations = relations(patientFeeding, ({ one }) => ({
@@ -131,33 +134,45 @@ export const patientFeedingRelations = relations(patientFeeding, ({ one }) => ({
 	}),
 }))
 
-export const patientMedicalHistoryRelations = relations(patientMedicalHistory, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientMedicalHistory.patientId],
-		references: [patients.id],
+export const patientMedicalHistoryRelations = relations(
+	patientMedicalHistory,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientMedicalHistory.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientImmunizationsRelations = relations(patientImmunizations, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientImmunizations.patientId],
-		references: [patients.id],
+export const patientImmunizationsRelations = relations(
+	patientImmunizations,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientImmunizations.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientMedicationsRelations = relations(patientMedications, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientMedications.patientId],
-		references: [patients.id],
+export const patientMedicationsRelations = relations(
+	patientMedications,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientMedications.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const householdMembersRelations = relations(householdMembers, ({ one }) => ({
-	patient: one(patients, {
-		fields: [householdMembers.patientId],
-		references: [patients.id],
+export const householdMembersRelations = relations(
+	householdMembers,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [householdMembers.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
 export const guardiansRelations = relations(guardians, ({ one }) => ({
 	patient: one(patients, {
@@ -166,61 +181,85 @@ export const guardiansRelations = relations(guardians, ({ one }) => ({
 	}),
 }))
 
-export const releaseContactsRelations = relations(releaseContacts, ({ one }) => ({
-	patient: one(patients, {
-		fields: [releaseContacts.patientId],
-		references: [patients.id],
+export const releaseContactsRelations = relations(
+	releaseContacts,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [releaseContacts.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientAllergiesRelations = relations(patientAllergies, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientAllergies.patientId],
-		references: [patients.id],
+export const patientAllergiesRelations = relations(
+	patientAllergies,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientAllergies.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientHospitalInfoRelations = relations(patientHospitalInfo, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientHospitalInfo.patientId],
-		references: [patients.id],
+export const patientHospitalInfoRelations = relations(
+	patientHospitalInfo,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientHospitalInfo.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientDiagnosesRelations = relations(patientDiagnoses, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientDiagnoses.patientId],
-		references: [patients.id],
+export const patientDiagnosesRelations = relations(
+	patientDiagnoses,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientDiagnoses.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientSurgeriesRelations = relations(patientSurgeries, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientSurgeries.patientId],
-		references: [patients.id],
+export const patientSurgeriesRelations = relations(
+	patientSurgeries,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientSurgeries.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientPhysiciansRelations = relations(patientPhysicians, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientPhysicians.patientId],
-		references: [patients.id],
+export const patientPhysiciansRelations = relations(
+	patientPhysicians,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientPhysicians.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const therapyEvaluationsRelations = relations(therapyEvaluations, ({ one }) => ({
-	patient: one(patients, {
-		fields: [therapyEvaluations.patientId],
-		references: [patients.id],
+export const therapyEvaluationsRelations = relations(
+	therapyEvaluations,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [therapyEvaluations.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const homeCareProvidersRelations = relations(homeCareProviders, ({ one }) => ({
-	patient: one(patients, {
-		fields: [homeCareProviders.patientId],
-		references: [patients.id],
+export const homeCareProvidersRelations = relations(
+	homeCareProviders,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [homeCareProviders.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
 export const dmeProvidersRelations = relations(dmeProviders, ({ one }) => ({
 	patient: one(patients, {
@@ -229,26 +268,35 @@ export const dmeProvidersRelations = relations(dmeProviders, ({ one }) => ({
 	}),
 }))
 
-export const patientPharmaciesRelations = relations(patientPharmacies, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientPharmacies.patientId],
-		references: [patients.id],
+export const patientPharmaciesRelations = relations(
+	patientPharmacies,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientPharmacies.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const socialServicesProvidersRelations = relations(socialServicesProviders, ({ one }) => ({
-	patient: one(patients, {
-		fields: [socialServicesProviders.patientId],
-		references: [patients.id],
+export const socialServicesProvidersRelations = relations(
+	socialServicesProviders,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [socialServicesProviders.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
-export const patientInsuranceRelations = relations(patientInsurance, ({ one }) => ({
-	patient: one(patients, {
-		fields: [patientInsurance.patientId],
-		references: [patients.id],
+export const patientInsuranceRelations = relations(
+	patientInsurance,
+	({ one }) => ({
+		patient: one(patients, {
+			fields: [patientInsurance.patientId],
+			references: [patients.id],
+		}),
 	}),
-}))
+)
 
 export const referralsRelations = relations(referrals, ({ one }) => ({
 	patient: one(patients, {

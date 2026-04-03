@@ -15,12 +15,31 @@ export const FORM_STEPS: FormStep[] = [
 	{
 		id: 2,
 		title: 'Medical History',
-		sections: ['medicalHistory', 'immunizations', 'feeding', 'hospitalInfo', 'diagnoses', 'surgeries', 'allergies', 'medications', 'therapyEvaluations'],
+		sections: [
+			'medicalHistory',
+			'immunizations',
+			'feeding',
+			'hospitalInfo',
+			'diagnoses',
+			'surgeries',
+			'allergies',
+			'medications',
+			'therapyEvaluations',
+		],
 	},
 	{
 		id: 3,
 		title: 'Contacts & Care Network',
-		sections: ['householdMembers', 'guardians', 'releaseContacts', 'physicians', 'homeCare', 'dme', 'pharmacy', 'socialServices'],
+		sections: [
+			'householdMembers',
+			'guardians',
+			'releaseContacts',
+			'physicians',
+			'homeCare',
+			'dme',
+			'pharmacy',
+			'socialServices',
+		],
 	},
 	{
 		id: 4,

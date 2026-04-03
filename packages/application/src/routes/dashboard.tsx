@@ -39,7 +39,9 @@ function RouteComponent() {
 					</h2>
 					<div className="flex gap-3">
 						<Button href="/patients">View All Patients</Button>
-						<Button href="/writeForm" outline>New Intake</Button>
+						<Button href="/writeForm" outline>
+							New Intake
+						</Button>
 					</div>
 				</div>
 			)}

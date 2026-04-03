@@ -30,7 +30,11 @@ type PatientRow = Awaited<ReturnType<typeof listPatients>>[number]
 function formatDate(value: Date | string | null | undefined) {
 	if (!value) return '—'
 	const d = typeof value === 'string' ? new Date(value) : value
-	return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+	return d.toLocaleDateString('en-US', {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+	})
 }
 
 function PatientRow({ patient }: { patient: PatientRow }) {
@@ -46,7 +50,9 @@ function PatientRow({ patient }: { patient: PatientRow }) {
 				{patient.medicaidNumber ?? '—'}
 			</td>
 			<td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
-				{patient.startOfCare ? formatDate(patient.startOfCare) : (
+				{patient.startOfCare ? (
+					formatDate(patient.startOfCare)
+				) : (
 					<span className="text-zinc-400 dark:text-zinc-600">Not set</span>
 				)}
 			</td>

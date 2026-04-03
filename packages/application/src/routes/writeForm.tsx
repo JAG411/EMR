@@ -17,7 +17,8 @@ import { FormNavigation } from '../components/FormNavigation'
 import { SignatureCanvas } from '../components/SignatureCanvas'
 import { FORM_STEPS } from '../lib/formSteps'
 import { formStorage } from '../lib/formStorage'
-import type { PartialIntakeFormData,
+import type {
+	PartialIntakeFormData,
 	MedicationEntry,
 	HouseholdMemberEntry,
 	GuardianEntry,
@@ -26,8 +27,8 @@ import type { PartialIntakeFormData,
 	SurgeryEntry,
 	AllergyEntry,
 	TherapyEvaluationEntry,
-	PhysicianEntry
- } from '../lib/formTypes'
+	PhysicianEntry,
+} from '../lib/formTypes'
 import { authMiddleware } from '../middleware/auth'
 
 // ─── Server functions ────────────────────────────────────────────────────────
@@ -106,7 +107,8 @@ const inputClass =
 
 const labelClass = 'block text-sm font-medium text-zinc-700 dark:text-zinc-300'
 
-const checkboxClass = 'h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500'
+const checkboxClass =
+	'h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500'
 
 const FORM_DEFAULT_VALUES = {
 	signatureData: null as string | null,
@@ -193,7 +195,13 @@ const FORM_DEFAULT_VALUES = {
 	},
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+	label,
+	children,
+}: {
+	label: string
+	children: React.ReactNode
+}) {
 	return (
 		<div className="space-y-1">
 			<p className={labelClass}>{label}</p>
@@ -203,11 +211,19 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
-	return <h3 className="text-sm font-semibold text-zinc-500 uppercase tracking-wide mt-4 mb-2">{children}</h3>
+	return (
+		<h3 className="text-sm font-semibold text-zinc-500 uppercase tracking-wide mt-4 mb-2">
+			{children}
+		</h3>
+	)
 }
 
 function GroupHeading({ children }: { children: React.ReactNode }) {
-	return <h3 className="text-base font-semibold text-zinc-700 dark:text-zinc-200 mt-6 mb-1 border-b border-zinc-200 dark:border-zinc-700 pb-1">{children}</h3>
+	return (
+		<h3 className="text-base font-semibold text-zinc-700 dark:text-zinc-200 mt-6 mb-1 border-b border-zinc-200 dark:border-zinc-700 pb-1">
+			{children}
+		</h3>
+	)
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -269,7 +285,12 @@ function FormBody({
 			try {
 				const { signatureData, signatureDate, ...patientData } = value
 				await saveFormFn({
-					data: { formId, draftData: patientData, signatureData: signatureData ?? undefined, signatureDate: signatureDate ?? undefined },
+					data: {
+						formId,
+						draftData: patientData,
+						signatureData: signatureData ?? undefined,
+						signatureDate: signatureDate ?? undefined,
+					},
 				})
 				await completeFormFn({ data: { formId } })
 				formStorage.clear(formId)
@@ -302,7 +323,12 @@ function FormBody({
 			const value = form.state.values
 			const { signatureData, signatureDate, ...patientData } = value
 			await saveFormFn({
-				data: { formId, draftData: patientData, signatureData: signatureData ?? undefined, signatureDate: signatureDate ?? undefined },
+				data: {
+					formId,
+					draftData: patientData,
+					signatureData: signatureData ?? undefined,
+					signatureDate: signatureDate ?? undefined,
+				},
 			})
 		} catch {
 			// silent — localStorage still has the data
@@ -339,247 +365,403 @@ function FormBody({
 					isSubmitting={isSubmitting}
 					totalSteps={TOTAL_STEPS}
 				/>
-				
+
 				{/* Step 1 – Patient Information */}
 				<div hidden={currentStep !== 1}>
-						<h2 className="text-lg font-semibold">Patient Information</h2>
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="patient.firstName">
-								{field => (
-									<Field label="First Name *">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.lastName">
-								{field => (
-									<Field label="Last Name *">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.middleInitial">
-								{field => (
-									<Field label="Middle Initial">
-										<input type="text" maxLength={1} value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.suffix">
-								{field => (
-									<Field label="Suffix">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.dateOfBirth">
-								{field => (
-									<Field label="Date of Birth">
-										<input type="date" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.gender">
-								{field => (
-									<Field label="Gender">
-									<select value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass}>
+					<h2 className="text-lg font-semibold">Patient Information</h2>
+					<div className="grid grid-cols-2 gap-4">
+						<form.Field name="patient.firstName">
+							{field => (
+								<Field label="First Name *">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.lastName">
+							{field => (
+								<Field label="Last Name *">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.middleInitial">
+							{field => (
+								<Field label="Middle Initial">
+									<input
+										type="text"
+										maxLength={1}
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.suffix">
+							{field => (
+								<Field label="Suffix">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.dateOfBirth">
+							{field => (
+								<Field label="Date of Birth">
+									<input
+										type="date"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.gender">
+							{field => (
+								<Field label="Gender">
+									<select
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									>
 										<option value="">Select...</option>
 										<option value="M">M</option>
 										<option value="F">F</option>
 									</select>
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.startOfCare">
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.startOfCare">
+							{field => (
+								<Field label="Start of Care">
+									<input
+										type="date"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+					</div>
+					<SectionHeading>Address</SectionHeading>
+					<div className="grid grid-cols-2 gap-4">
+						<div className="col-span-2">
+							<form.Field name="patient.address">
 								{field => (
-									<Field label="Start of Care">
-										<input type="date" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-						</div>
-						<SectionHeading>Address</SectionHeading>
-						<div className="grid grid-cols-2 gap-4">
-							<div className="col-span-2">
-								<form.Field name="patient.address">
-									{field => (
-										<Field label="Street Address">
-											<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-										</Field>
-									)}
-								</form.Field>
-							</div>
-							<form.Field name="patient.aptUnit">
-								{field => (
-									<Field label="Apt / Unit">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.city">
-								{field => (
-									<Field label="City">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="patient.zipCode">
-								{field => (
-									<Field label="ZIP Code">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+									<Field label="Street Address">
+										<input
+											type="text"
+											value={field.state.value ?? ''}
+											onChange={e => field.handleChange(e.target.value)}
+											className={inputClass}
+										/>
 									</Field>
 								)}
 							</form.Field>
 						</div>
-						<div className="flex items-center gap-2 mt-2">
-							<form.Field name="patient.photoMediaConsent">
-								{field => (
-									<>
-										<input type="checkbox" id="photoConsent" checked={field.state.value ?? false} onChange={e => field.handleChange(e.target.checked)} className={checkboxClass} />
-										<label htmlFor="photoConsent" className={labelClass}>Photo and media release consent</label>
-									</>
-								)}
-							</form.Field>
-						</div>
+						<form.Field name="patient.aptUnit">
+							{field => (
+								<Field label="Apt / Unit">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.city">
+							{field => (
+								<Field label="City">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="patient.zipCode">
+							{field => (
+								<Field label="ZIP Code">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+					</div>
+					<div className="flex items-center gap-2 mt-2">
+						<form.Field name="patient.photoMediaConsent">
+							{field => (
+								<>
+									<input
+										type="checkbox"
+										id="photoConsent"
+										checked={field.state.value ?? false}
+										onChange={e => field.handleChange(e.target.checked)}
+										className={checkboxClass}
+									/>
+									<label htmlFor="photoConsent" className={labelClass}>
+										Photo and media release consent
+									</label>
+								</>
+							)}
+						</form.Field>
+					</div>
 				</div>
 
 				{/* Step 2 – Medical History */}
 				<div hidden={currentStep !== 2}>
-						<h2 className="text-lg font-semibold">Medical History</h2>
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="medicalHistory.lastPcpVisit">
-								{field => (
-									<Field label="Last PCP Visit">
-										<input type="date" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="medicalHistory.birthTermType">
-								{field => (
-									<Field label="Birth Term">
-										<select value={field.state.value ?? ''} onChange={e => field.handleChange((e.target.value || null) as 'full' | 'premature' | null)} className={inputClass}>
-											<option value="">— Select —</option>
-											<option value="full">Full term</option>
-											<option value="premature">Premature</option>
-										</select>
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="medicalHistory.birthWeeks">
-								{field => (
-									<Field label="Weeks at Birth">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="medicalHistory.birthWeight">
-								{field => (
-									<Field label="Birth Weight">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-							<form.Field name="medicalHistory.birthHospital">
-								{field => (
-									<Field label="Birth Hospital">
-										<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-									</Field>
-								)}
-							</form.Field>
-						</div>
-						<form.Field name="medicalHistory.pastMedicalHistory">
+					<h2 className="text-lg font-semibold">Medical History</h2>
+					<div className="grid grid-cols-2 gap-4">
+						<form.Field name="medicalHistory.lastPcpVisit">
 							{field => (
-								<Field label="Past Medical History">
-									<textarea rows={3} value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+								<Field label="Last PCP Visit">
+									<input
+										type="date"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
 								</Field>
 							)}
 						</form.Field>
-						<form.Field name="medicalHistory.birthProblems">
+						<form.Field name="medicalHistory.birthTermType">
 							{field => (
-								<Field label="Birth Problems">
-									<textarea rows={2} value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+								<Field label="Birth Term">
+									<select
+										value={field.state.value ?? ''}
+										onChange={e =>
+											field.handleChange(
+												(e.target.value || null) as 'full' | 'premature' | null,
+											)
+										}
+										className={inputClass}
+									>
+										<option value="">— Select —</option>
+										<option value="full">Full term</option>
+										<option value="premature">Premature</option>
+									</select>
 								</Field>
 							)}
 						</form.Field>
-						<div className="flex flex-wrap gap-4">
-							<form.Field name="medicalHistory.bloodTransfusion">
-								{field => (
-									<label className="flex items-center gap-2 text-sm">
-										<input type="checkbox" checked={field.state.value ?? false} onChange={e => field.handleChange(e.target.checked)} className={checkboxClass} />
-										Blood Transfusion
-									</label>
-								)}
-							</form.Field>
-						</div>
+						<form.Field name="medicalHistory.birthWeeks">
+							{field => (
+								<Field label="Weeks at Birth">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="medicalHistory.birthWeight">
+							{field => (
+								<Field label="Birth Weight">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="medicalHistory.birthHospital">
+							{field => (
+								<Field label="Birth Hospital">
+									<input
+										type="text"
+										value={field.state.value ?? ''}
+										onChange={e => field.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+					</div>
+					<form.Field name="medicalHistory.pastMedicalHistory">
+						{field => (
+							<Field label="Past Medical History">
+								<textarea
+									rows={3}
+									value={field.state.value ?? ''}
+									onChange={e => field.handleChange(e.target.value)}
+									className={inputClass}
+								/>
+							</Field>
+						)}
+					</form.Field>
+					<form.Field name="medicalHistory.birthProblems">
+						{field => (
+							<Field label="Birth Problems">
+								<textarea
+									rows={2}
+									value={field.state.value ?? ''}
+									onChange={e => field.handleChange(e.target.value)}
+									className={inputClass}
+								/>
+							</Field>
+						)}
+					</form.Field>
+					<div className="flex flex-wrap gap-4">
+						<form.Field name="medicalHistory.bloodTransfusion">
+							{field => (
+								<label className="flex items-center gap-2 text-sm">
+									<input
+										type="checkbox"
+										checked={field.state.value ?? false}
+										onChange={e => field.handleChange(e.target.checked)}
+										className={checkboxClass}
+									/>
+									Blood Transfusion
+								</label>
+							)}
+						</form.Field>
+					</div>
 
-						<form.Subscribe selector={state => state.values.medicalHistory.bloodTransfusion}>
-							{bloodTransfusion => bloodTransfusion && (
+					<form.Subscribe
+						selector={state => state.values.medicalHistory.bloodTransfusion}
+					>
+						{bloodTransfusion =>
+							bloodTransfusion && (
 								<div className="flex flex-wrap gap-4">
 									<form.Field name="medicalHistory.bloodTransfusionWhen">
 										{field => (
 											<Field label="Blood Transfusion — When">
-												<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. March 2010" />
+												<input
+													type="text"
+													value={field.state.value ?? ''}
+													onChange={e => field.handleChange(e.target.value)}
+													className={inputClass}
+													placeholder="e.g. March 2010"
+												/>
 											</Field>
 										)}
 									</form.Field>
 									<form.Field name="medicalHistory.bloodTransfusionWhere">
 										{field => (
 											<Field label="Blood Transfusion — Where">
-												<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. General Hospital" />
+												<input
+													type="text"
+													value={field.state.value ?? ''}
+													onChange={e => field.handleChange(e.target.value)}
+													className={inputClass}
+													placeholder="e.g. General Hospital"
+												/>
 											</Field>
 										)}
 									</form.Field>
 								</div>
-							)}
-						</form.Subscribe>
+							)
+						}
+					</form.Subscribe>
 
-						<SectionHeading>Immunizations</SectionHeading>
-						<div className="flex flex-wrap gap-4">
-							{(['chickenPox', 'measles', 'hiv', 'tuberculosis'] as const).map(name => (
+					<SectionHeading>Immunizations</SectionHeading>
+					<div className="flex flex-wrap gap-4">
+						{(['chickenPox', 'measles', 'hiv', 'tuberculosis'] as const).map(
+							name => (
 								<form.Field key={name} name={`immunizations.${name}`}>
 									{field => (
 										<label className="flex items-center gap-2 text-sm capitalize">
-											<input type="checkbox" checked={field.state.value ?? false} onChange={e => field.handleChange(e.target.checked)} className={checkboxClass} />
-											{name === 'chickenPox' ? 'Chicken Pox' : name.charAt(0).toUpperCase() + name.slice(1)}
+											<input
+												type="checkbox"
+												checked={field.state.value ?? false}
+												onChange={e => field.handleChange(e.target.checked)}
+												className={checkboxClass}
+											/>
+											{name === 'chickenPox'
+												? 'Chicken Pox'
+												: name.charAt(0).toUpperCase() + name.slice(1)}
 										</label>
 									)}
 								</form.Field>
-							))}
-						</div>
-						<form.Field name="immunizations.other">
-							{field => (
-								<Field label="Other Immunizations">
-									<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-								</Field>
-							)}
-						</form.Field>
+							),
+						)}
+					</div>
+					<form.Field name="immunizations.other">
+						{field => (
+							<Field label="Other Immunizations">
+								<input
+									type="text"
+									value={field.state.value ?? ''}
+									onChange={e => field.handleChange(e.target.value)}
+									className={inputClass}
+								/>
+							</Field>
+						)}
+					</form.Field>
 
-						<SectionHeading>Feeding &amp; Development</SectionHeading>
-						<form.Subscribe selector={state => ({ breastfed: state.values.feeding.breastfed, formulaFed: state.values.feeding.formulaFed })}>
-							{({ breastfed, formulaFed }) => {
-								const feedingType = breastfed ? 'breastfed' : formulaFed ? 'formula' : 'other'
-								return (
-									<>
-										<div className="flex gap-6 mb-2">
-											{(['breastfed', 'formula', 'other'] as const).map(opt => (
-												<label key={opt} className="flex items-center gap-2 text-sm">
-													<input
-														type="radio"
-														name="feedingType"
-														checked={feedingType === opt}
-														onChange={() => {
-															form.setFieldValue('feeding.breastfed', opt === 'breastfed')
-															form.setFieldValue('feeding.formulaFed', opt === 'formula')
-														}}
-														className={checkboxClass}
-													/>
-													{opt === 'formula' ? 'Formula Fed' : opt.charAt(0).toUpperCase() + opt.slice(1)}
-												</label>
-											))}
-										</div>
-										{feedingType !== 'other' && (
-											<div className="grid grid-cols-2 gap-4">
-												{/* {feedingType === 'formula' && (
+					<SectionHeading>Feeding &amp; Development</SectionHeading>
+					<form.Subscribe
+						selector={state => ({
+							breastfed: state.values.feeding.breastfed,
+							formulaFed: state.values.feeding.formulaFed,
+						})}
+					>
+						{({ breastfed, formulaFed }) => {
+							const feedingType = breastfed
+								? 'breastfed'
+								: formulaFed
+									? 'formula'
+									: 'other'
+							return (
+								<>
+									<div className="flex gap-6 mb-2">
+										{(['breastfed', 'formula', 'other'] as const).map(opt => (
+											<label
+												key={opt}
+												className="flex items-center gap-2 text-sm"
+											>
+												<input
+													type="radio"
+													name="feedingType"
+													checked={feedingType === opt}
+													onChange={() => {
+														form.setFieldValue(
+															'feeding.breastfed',
+															opt === 'breastfed',
+														)
+														form.setFieldValue(
+															'feeding.formulaFed',
+															opt === 'formula',
+														)
+													}}
+													className={checkboxClass}
+												/>
+												{opt === 'formula'
+													? 'Formula Fed'
+													: opt.charAt(0).toUpperCase() + opt.slice(1)}
+											</label>
+										))}
+									</div>
+									{feedingType !== 'other' && (
+										<div className="grid grid-cols-2 gap-4">
+											{/* {feedingType === 'formula' && (
 													<form.Field name="feeding.formula">
 														{field => (
 															<Field label="Formula">
@@ -588,117 +770,243 @@ function FormBody({
 														)}
 													</form.Field>
 												)} */}
-												<form.Field name="feeding.frequency">
-													{field => (
-														<Field label="Frequency">
-															<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. every 3 hours" />
-														</Field>
-													)}
-												</form.Field>
-												{feedingType === 'breastfed' && (
-													<form.Field name="feeding.breastfedDuration">
-														{field => (
-															<Field label="Breastfed Duration">
-																<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} placeholder="e.g. 6 months" />
-															</Field>
-														)}
-													</form.Field>
-												)}
-											</div>
-										)}
-										{feedingType === 'other' && (
-											<form.Field name="feeding.feedingOther">
+											<form.Field name="feeding.frequency">
 												{field => (
-													<Field label="Other Feeding Notes">
-														<textarea rows={2} value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
+													<Field label="Frequency">
+														<input
+															type="text"
+															value={field.state.value ?? ''}
+															onChange={e => field.handleChange(e.target.value)}
+															className={inputClass}
+															placeholder="e.g. every 3 hours"
+														/>
 													</Field>
 												)}
 											</form.Field>
-										)}
-									</>
-								)
-							}}
-						</form.Subscribe>
-						<form.Field name="feeding.sleepPatterns">
-							{field => (
-								<Field label="Sleep Patterns">
-									<textarea rows={2} value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-								</Field>
-							)}
-						</form.Field>
-
-						<SectionHeading>Medications</SectionHeading>
-						<form.Field name="medications" mode="array">
-							{field => (
-								<div className="space-y-4">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
-											<div className="flex justify-between items-center">
-												<span className="text-sm font-medium">Medication {i + 1}</span>
-												<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500 hover:text-red-700">Remove</button>
-											</div>
-											<div className="grid grid-cols-2 gap-3">
-												<form.Field name={`medications[${i}].medicationName`}>
-													{f => <Field label="Name *"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+											{feedingType === 'breastfed' && (
+												<form.Field name="feeding.breastfedDuration">
+													{field => (
+														<Field label="Breastfed Duration">
+															<input
+																type="text"
+																value={field.state.value ?? ''}
+																onChange={e =>
+																	field.handleChange(e.target.value)
+																}
+																className={inputClass}
+																placeholder="e.g. 6 months"
+															/>
+														</Field>
+													)}
 												</form.Field>
-												<form.Field name={`medications[${i}].dosage`}>
-													{f => <Field label="Dosage"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`medications[${i}].frequency`}>
-													{f => <Field label="Frequency"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`medications[${i}].prescribedBy`}>
-													{f => <Field label="Prescribed By"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-											</div>
+											)}
 										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ medicationName: '' })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Medication</button>
-								</div>
-							)}
-						</form.Field>
+									)}
+									{feedingType === 'other' && (
+										<form.Field name="feeding.feedingOther">
+											{field => (
+												<Field label="Other Feeding Notes">
+													<textarea
+														rows={2}
+														value={field.state.value ?? ''}
+														onChange={e => field.handleChange(e.target.value)}
+														className={inputClass}
+													/>
+												</Field>
+											)}
+										</form.Field>
+									)}
+								</>
+							)
+						}}
+					</form.Subscribe>
+					<form.Field name="feeding.sleepPatterns">
+						{field => (
+							<Field label="Sleep Patterns">
+								<textarea
+									rows={2}
+									value={field.state.value ?? ''}
+									onChange={e => field.handleChange(e.target.value)}
+									className={inputClass}
+								/>
+							</Field>
+						)}
+					</form.Field>
+
+					<SectionHeading>Medications</SectionHeading>
+					<form.Field name="medications" mode="array">
+						{field => (
+							<div className="space-y-4">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3"
+									>
+										<div className="flex justify-between items-center">
+											<span className="text-sm font-medium">
+												Medication {i + 1}
+											</span>
+											<button
+												type="button"
+												onClick={() => field.removeValue(i)}
+												className="text-xs text-red-500 hover:text-red-700"
+											>
+												Remove
+											</button>
+										</div>
+										<div className="grid grid-cols-2 gap-3">
+											<form.Field name={`medications[${i}].medicationName`}>
+												{f => (
+													<Field label="Name *">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`medications[${i}].dosage`}>
+												{f => (
+													<Field label="Dosage">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`medications[${i}].frequency`}>
+												{f => (
+													<Field label="Frequency">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`medications[${i}].prescribedBy`}>
+												{f => (
+													<Field label="Prescribed By">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+										</div>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() => field.pushValue({ medicationName: '' })}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Medication
+								</button>
+							</div>
+						)}
+					</form.Field>
 				</div>
 
 				{/* Step 3 – Contacts & Care Network */}
 				<div hidden={currentStep !== 3}>
-						<h2 className="text-lg font-semibold">Contacts &amp; Care Network</h2>
-						<SectionHeading>Household Members</SectionHeading>
-						<form.Field name="householdMembers" mode="array">
-							{field => (
-								<div className="space-y-3">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="flex gap-3 items-end">
-											<form.Field name={`householdMembers[${i}].name`}>
-												{f => <div className="flex-1"><Field label="Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field></div>}
-											</form.Field>
-											<form.Field name={`householdMembers[${i}].relationship`}>
-												{f => <div className="flex-1"><Field label="Relationship"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field></div>}
-											</form.Field>
-											<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500 pb-2">Remove</button>
-										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ name: '' })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Member</button>
-								</div>
-							)}
-						</form.Field>
+					<h2 className="text-lg font-semibold">Contacts &amp; Care Network</h2>
+					<SectionHeading>Household Members</SectionHeading>
+					<form.Field name="householdMembers" mode="array">
+						{field => (
+							<div className="space-y-3">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="flex gap-3 items-end"
+									>
+										<form.Field name={`householdMembers[${i}].name`}>
+											{f => (
+												<div className="flex-1">
+													<Field label="Name">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												</div>
+											)}
+										</form.Field>
+										<form.Field name={`householdMembers[${i}].relationship`}>
+											{f => (
+												<div className="flex-1">
+													<Field label="Relationship">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												</div>
+											)}
+										</form.Field>
+										<button
+											type="button"
+											onClick={() => field.removeValue(i)}
+											className="text-xs text-red-500 pb-2"
+										>
+											Remove
+										</button>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() => field.pushValue({ name: '' })}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Member
+								</button>
+							</div>
+						)}
+					</form.Field>
 
-						<SectionHeading>Guardians</SectionHeading>
-						<form.Field name="guardians" mode="array">
-							{field => (
-								<div className="space-y-4">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
-											<div className="flex justify-between items-center">
-												{/* <label className="flex items-center gap-2 text-sm font-medium"> */}
-												<span className="text-sm font-medium">Guardian {i + 1}</span>
-												<div className="flex items-center gap-3">
+					<SectionHeading>Guardians</SectionHeading>
+					<form.Field name="guardians" mode="array">
+						{field => (
+							<div className="space-y-4">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3"
+									>
+										<div className="flex justify-between items-center">
+											{/* <label className="flex items-center gap-2 text-sm font-medium"> */}
+											<span className="text-sm font-medium">
+												Guardian {i + 1}
+											</span>
+											<div className="flex items-center gap-3">
 												<form.Field name={`guardians[${i}].isPrimary`}>
 													{f => (
 														<input
 															type="radio"
 															name="primaryGuardian"
 															checked={f.state.value ?? false}
-															onChange={() => field.setValue(field.state.value?.map((g, j) => ({ ...g, isPrimary: j === i })) ?? [])}
+															onChange={() =>
+																field.setValue(
+																	field.state.value?.map((g, j) => ({
+																		...g,
+																		isPrimary: j === i,
+																	})) ?? [],
+																)
+															}
 															className={checkboxClass}
 														/>
 													)}
@@ -706,408 +1014,1016 @@ function FormBody({
 												{/* Guardian {i + 1}{(item as {isPrimary?: boolean}).isPrimary && <span className="text-xs text-blue-600 font-normal ml-1">(Primary)</span>} */}
 												Primary
 												{/* </label> */}
-												<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500">Remove</button>
-												</div>
-											</div>
-											<div className="grid grid-cols-2 gap-3">
-												<form.Field name={`guardians[${i}].firstName`}>
-													{f => <Field label="First Name *"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`guardians[${i}].lastName`}>
-													{f => <Field label="Last Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`guardians[${i}].relationship`}>
-													{f => <Field label="Relationship"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`guardians[${i}].phone`}>
-													{f => <Field label="Phone"><input type="tel" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`guardians[${i}].email`}>
-													{f => <Field label="Email"><input type="email" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`guardians[${i}].primaryLanguage`}>
-													{f => <Field label="Primary Language"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
+												<button
+													type="button"
+													onClick={() => field.removeValue(i)}
+													className="text-xs text-red-500"
+												>
+													Remove
+												</button>
 											</div>
 										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ firstName: '', orderIndex: (field.state.value?.length ?? 0) + 1 })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Guardian</button>
-								</div>
-							)}
-						</form.Field>
-
-						<SectionHeading>Release Contacts</SectionHeading>
-						<form.Field name="releaseContacts" mode="array">
-							{field => (
-								<div className="space-y-4">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
-											<div className="flex justify-between items-center">
-												<span className="text-sm font-medium">Contact {i + 1}</span>
-												<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500">Remove</button>
-											</div>
-											<div className="grid grid-cols-2 gap-3">
-												<form.Field name={`releaseContacts[${i}].firstName`}>
-													{f => <Field label="First Name *"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`releaseContacts[${i}].lastName`}>
-													{f => <Field label="Last Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`releaseContacts[${i}].relationship`}>
-													{f => <Field label="Relationship"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`releaseContacts[${i}].phone`}>
-													{f => <Field label="Phone"><input type="tel" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-											</div>
-											<form.Field name={`releaseContacts[${i}].idOnFile`}>
+										<div className="grid grid-cols-2 gap-3">
+											<form.Field name={`guardians[${i}].firstName`}>
 												{f => (
-													<label className="flex items-center gap-2 text-sm">
-														<input type="checkbox" checked={f.state.value ?? false} onChange={e => f.handleChange(e.target.checked)} className={checkboxClass} />
-														ID on file
-													</label>
+													<Field label="First Name *">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`guardians[${i}].lastName`}>
+												{f => (
+													<Field label="Last Name">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`guardians[${i}].relationship`}>
+												{f => (
+													<Field label="Relationship">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`guardians[${i}].phone`}>
+												{f => (
+													<Field label="Phone">
+														<input
+															type="tel"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`guardians[${i}].email`}>
+												{f => (
+													<Field label="Email">
+														<input
+															type="email"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`guardians[${i}].primaryLanguage`}>
+												{f => (
+													<Field label="Primary Language">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
 												)}
 											</form.Field>
 										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ firstName: '' })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Contact</button>
-								</div>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() =>
+										field.pushValue({
+											firstName: '',
+											orderIndex: (field.state.value?.length ?? 0) + 1,
+										})
+									}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Guardian
+								</button>
+							</div>
+						)}
+					</form.Field>
+
+					<SectionHeading>Release Contacts</SectionHeading>
+					<form.Field name="releaseContacts" mode="array">
+						{field => (
+							<div className="space-y-4">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3"
+									>
+										<div className="flex justify-between items-center">
+											<span className="text-sm font-medium">
+												Contact {i + 1}
+											</span>
+											<button
+												type="button"
+												onClick={() => field.removeValue(i)}
+												className="text-xs text-red-500"
+											>
+												Remove
+											</button>
+										</div>
+										<div className="grid grid-cols-2 gap-3">
+											<form.Field name={`releaseContacts[${i}].firstName`}>
+												{f => (
+													<Field label="First Name *">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`releaseContacts[${i}].lastName`}>
+												{f => (
+													<Field label="Last Name">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`releaseContacts[${i}].relationship`}>
+												{f => (
+													<Field label="Relationship">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`releaseContacts[${i}].phone`}>
+												{f => (
+													<Field label="Phone">
+														<input
+															type="tel"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+										</div>
+										<form.Field name={`releaseContacts[${i}].idOnFile`}>
+											{f => (
+												<label className="flex items-center gap-2 text-sm">
+													<input
+														type="checkbox"
+														checked={f.state.value ?? false}
+														onChange={e => f.handleChange(e.target.checked)}
+														className={checkboxClass}
+													/>
+													ID on file
+												</label>
+											)}
+										</form.Field>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() => field.pushValue({ firstName: '' })}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Contact
+								</button>
+							</div>
+						)}
+					</form.Field>
+
+					<SectionHeading>Providers</SectionHeading>
+					<SectionHeading>Home Care</SectionHeading>
+					<div className="grid grid-cols-3 gap-4">
+						<form.Field name="homeCare.providerName">
+							{f => (
+								<Field label="Provider Name">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
 							)}
 						</form.Field>
-
-						<SectionHeading>Providers</SectionHeading>
-						<SectionHeading>Home Care</SectionHeading>
-						<div className="grid grid-cols-3 gap-4">
-							<form.Field name="homeCare.providerName">
-								{f => <Field label="Provider Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="homeCare.phone">
-								{f => <Field label="Phone"><input type="tel" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="homeCare.fax">
-								{f => <Field label="Fax"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-						</div>
-						<SectionHeading>DME</SectionHeading>
-						<div className="grid grid-cols-3 gap-4">
-							<form.Field name="dme.providerName">
-								{f => <Field label="Provider Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="dme.phone">
-								{f => <Field label="Phone"><input type="tel" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="dme.fax">
-								{f => <Field label="Fax"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-						</div>
-						<SectionHeading>Pharmacy</SectionHeading>
-						<div className="grid grid-cols-3 gap-4">
-							<form.Field name="pharmacy.pharmacyName">
-								{f => <Field label="Pharmacy Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="pharmacy.phone">
-								{f => <Field label="Phone"><input type="tel" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="pharmacy.fax">
-								{f => <Field label="Fax"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-						</div>
-						<SectionHeading>Social Services</SectionHeading>
-						<form.Field name="socialServices.providerName">
-							{f => <Field label="Provider Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+						<form.Field name="homeCare.phone">
+							{f => (
+								<Field label="Phone">
+									<input
+										type="tel"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
 						</form.Field>
+						<form.Field name="homeCare.fax">
+							{f => (
+								<Field label="Fax">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+					</div>
+					<SectionHeading>DME</SectionHeading>
+					<div className="grid grid-cols-3 gap-4">
+						<form.Field name="dme.providerName">
+							{f => (
+								<Field label="Provider Name">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="dme.phone">
+							{f => (
+								<Field label="Phone">
+									<input
+										type="tel"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="dme.fax">
+							{f => (
+								<Field label="Fax">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+					</div>
+					<SectionHeading>Pharmacy</SectionHeading>
+					<div className="grid grid-cols-3 gap-4">
+						<form.Field name="pharmacy.pharmacyName">
+							{f => (
+								<Field label="Pharmacy Name">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="pharmacy.phone">
+							{f => (
+								<Field label="Phone">
+									<input
+										type="tel"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="pharmacy.fax">
+							{f => (
+								<Field label="Fax">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+					</div>
+					<SectionHeading>Social Services</SectionHeading>
+					<form.Field name="socialServices.providerName">
+						{f => (
+							<Field label="Provider Name">
+								<input
+									type="text"
+									value={f.state.value ?? ''}
+									onChange={e => f.handleChange(e.target.value)}
+									className={inputClass}
+								/>
+							</Field>
+						)}
+					</form.Field>
 
-						<SectionHeading>Physicians</SectionHeading>
-						<form.Field name="physicians" mode="array">
-							{field => (
-								<div className="space-y-4">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
-											<div className="flex justify-between items-center">
-												<span className="text-sm font-medium">Physician {i + 1}</span>
-												<div className="flex items-center gap-3">
-													{/* <label className="flex items-center gap-1 text-xs"> */}
-														<form.Field name={`physicians[${i}].isPrimary`}>
-															{f => (
-																<input
-																	type="radio"
-																	name="primaryPhysician"
-																	checked={f.state.value ?? false}
-																	onChange={() => field.setValue(field.state.value?.map((p, j) => ({ ...p, isPrimary: j === i })) ?? [])}
-																	className={checkboxClass}
-																/>
-															)}
-														</form.Field>
-														Primary
-													{/* </label> */}
-													<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500">Remove</button>
-												</div>
-											</div>
-											<div className="grid grid-cols-2 gap-3">
-												<form.Field name={`physicians[${i}].firstName`}>
-													{f => <Field label="First Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+					<SectionHeading>Physicians</SectionHeading>
+					<form.Field name="physicians" mode="array">
+						{field => (
+							<div className="space-y-4">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3"
+									>
+										<div className="flex justify-between items-center">
+											<span className="text-sm font-medium">
+												Physician {i + 1}
+											</span>
+											<div className="flex items-center gap-3">
+												{/* <label className="flex items-center gap-1 text-xs"> */}
+												<form.Field name={`physicians[${i}].isPrimary`}>
+													{f => (
+														<input
+															type="radio"
+															name="primaryPhysician"
+															checked={f.state.value ?? false}
+															onChange={() =>
+																field.setValue(
+																	field.state.value?.map((p, j) => ({
+																		...p,
+																		isPrimary: j === i,
+																	})) ?? [],
+																)
+															}
+															className={checkboxClass}
+														/>
+													)}
 												</form.Field>
-												<form.Field name={`physicians[${i}].lastName`}>
-													{f => <Field label="Last Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`physicians[${i}].specialty`}>
-													{f => <Field label="Specialty"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`physicians[${i}].practiceGroup`}>
-													{f => <Field label="Practice Group"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`physicians[${i}].npi`}>
-													{f => <Field label="NPI"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`physicians[${i}].phone`}>
-													{f => <Field label="Phone"><input type="tel" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
+												Primary
+												{/* </label> */}
+												<button
+													type="button"
+													onClick={() => field.removeValue(i)}
+													className="text-xs text-red-500"
+												>
+													Remove
+												</button>
 											</div>
 										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ orderIndex: (field.state.value?.length ?? 0) + 1 })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Physician</button>
-								</div>
-							)}
-						</form.Field>
+										<div className="grid grid-cols-2 gap-3">
+											<form.Field name={`physicians[${i}].firstName`}>
+												{f => (
+													<Field label="First Name">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`physicians[${i}].lastName`}>
+												{f => (
+													<Field label="Last Name">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`physicians[${i}].specialty`}>
+												{f => (
+													<Field label="Specialty">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`physicians[${i}].practiceGroup`}>
+												{f => (
+													<Field label="Practice Group">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`physicians[${i}].npi`}>
+												{f => (
+													<Field label="NPI">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`physicians[${i}].phone`}>
+												{f => (
+													<Field label="Phone">
+														<input
+															type="tel"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+										</div>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() =>
+										field.pushValue({
+											orderIndex: (field.state.value?.length ?? 0) + 1,
+										})
+									}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Physician
+								</button>
+							</div>
+						)}
+					</form.Field>
 				</div>
 
 				{/* Step 2 continued – Diagnoses, Therapy */}
 				<div hidden={currentStep !== 2}>
-						<GroupHeading>Diagnoses &amp; Surgeries</GroupHeading>
-						<SectionHeading>Hospital Info</SectionHeading>
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="hospitalInfo.hospitalOfChoice">
-								{f => <Field label="Hospital of Choice"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+					<GroupHeading>Diagnoses &amp; Surgeries</GroupHeading>
+					<SectionHeading>Hospital Info</SectionHeading>
+					<div className="grid grid-cols-2 gap-4">
+						<form.Field name="hospitalInfo.hospitalOfChoice">
+							{f => (
+								<Field label="Hospital of Choice">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<div className="flex items-center gap-2 mt-6">
+							<form.Field name="hospitalInfo.dnrOrder">
+								{f => (
+									<label className="flex items-center gap-2 text-sm">
+										<input
+											type="checkbox"
+											checked={f.state.value ?? false}
+											onChange={e => f.handleChange(e.target.checked)}
+											className={checkboxClass}
+										/>
+										DNR Order
+									</label>
+								)}
 							</form.Field>
-							<div className="flex items-center gap-2 mt-6">
-								<form.Field name="hospitalInfo.dnrOrder">
-									{f => (
-										<label className="flex items-center gap-2 text-sm">
-											<input type="checkbox" checked={f.state.value ?? false} onChange={e => f.handleChange(e.target.checked)} className={checkboxClass} />
-											DNR Order
-										</label>
-									)}
-								</form.Field>
-							</div>
 						</div>
+					</div>
 
-						<SectionHeading>Diagnoses</SectionHeading>
-						<form.Field name="diagnoses" mode="array">
-							{field => (
-								<div className="space-y-3">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="flex gap-3 items-end">
-											<form.Field name={`diagnoses[${i}].diagnosisCode`}>
-												{f => <div className="w-32"><Field label="ICD Code"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field></div>}
-											</form.Field>
-											<form.Field name={`diagnoses[${i}].description`}>
-												{f => <div className="flex-1"><Field label="Description"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field></div>}
-											</form.Field>
-											<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500 pb-2">Remove</button>
-										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ orderIndex: (field.state.value?.length ?? 0) + 1 })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Diagnosis</button>
-								</div>
-							)}
-						</form.Field>
+					<SectionHeading>Diagnoses</SectionHeading>
+					<form.Field name="diagnoses" mode="array">
+						{field => (
+							<div className="space-y-3">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="flex gap-3 items-end"
+									>
+										<form.Field name={`diagnoses[${i}].diagnosisCode`}>
+											{f => (
+												<div className="w-32">
+													<Field label="ICD Code">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												</div>
+											)}
+										</form.Field>
+										<form.Field name={`diagnoses[${i}].description`}>
+											{f => (
+												<div className="flex-1">
+													<Field label="Description">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												</div>
+											)}
+										</form.Field>
+										<button
+											type="button"
+											onClick={() => field.removeValue(i)}
+											className="text-xs text-red-500 pb-2"
+										>
+											Remove
+										</button>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() =>
+										field.pushValue({
+											orderIndex: (field.state.value?.length ?? 0) + 1,
+										})
+									}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Diagnosis
+								</button>
+							</div>
+						)}
+					</form.Field>
 
-						<SectionHeading>Surgeries</SectionHeading>
-						<form.Field name="surgeries" mode="array">
-							{field => (
-								<div className="space-y-3">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="flex gap-3 items-end">
-											<form.Field name={`surgeries[${i}].surgeryName`}>
-												{f => <div className="flex-1"><Field label="Surgery Name"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field></div>}
-											</form.Field>
-											<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500 pb-2">Remove</button>
-										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ orderIndex: (field.state.value?.length ?? 0) + 1, surgeryName: '' })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Surgery</button>
-								</div>
-							)}
-						</form.Field>
+					<SectionHeading>Surgeries</SectionHeading>
+					<form.Field name="surgeries" mode="array">
+						{field => (
+							<div className="space-y-3">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="flex gap-3 items-end"
+									>
+										<form.Field name={`surgeries[${i}].surgeryName`}>
+											{f => (
+												<div className="flex-1">
+													<Field label="Surgery Name">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												</div>
+											)}
+										</form.Field>
+										<button
+											type="button"
+											onClick={() => field.removeValue(i)}
+											className="text-xs text-red-500 pb-2"
+										>
+											Remove
+										</button>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() =>
+										field.pushValue({
+											orderIndex: (field.state.value?.length ?? 0) + 1,
+											surgeryName: '',
+										})
+									}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Surgery
+								</button>
+							</div>
+						)}
+					</form.Field>
 
-						<SectionHeading>Allergies</SectionHeading>
-						<form.Field name="allergies" mode="array">
-							{field => (
-								<div className="space-y-3">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="flex gap-3 items-end">
-											<form.Field name={`allergies[${i}].allergen`}>
-												{f => <div className="flex-1"><Field label="Allergen"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field></div>}
-											</form.Field>
-											<form.Field name={`allergies[${i}].reaction`}>
-												{f => <div className="flex-1"><Field label="Reaction"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field></div>}
-											</form.Field>
-											<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500 pb-2">Remove</button>
-										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({ allergen: '' })} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Allergy</button>
-								</div>
-							)}
-						</form.Field>
+					<SectionHeading>Allergies</SectionHeading>
+					<form.Field name="allergies" mode="array">
+						{field => (
+							<div className="space-y-3">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="flex gap-3 items-end"
+									>
+										<form.Field name={`allergies[${i}].allergen`}>
+											{f => (
+												<div className="flex-1">
+													<Field label="Allergen">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												</div>
+											)}
+										</form.Field>
+										<form.Field name={`allergies[${i}].reaction`}>
+											{f => (
+												<div className="flex-1">
+													<Field label="Reaction">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												</div>
+											)}
+										</form.Field>
+										<button
+											type="button"
+											onClick={() => field.removeValue(i)}
+											className="text-xs text-red-500 pb-2"
+										>
+											Remove
+										</button>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() => field.pushValue({ allergen: '' })}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Allergy
+								</button>
+							</div>
+						)}
+					</form.Field>
 
-						<SectionHeading>Therapy Evaluations</SectionHeading>
-						<form.Field name="therapyEvaluations" mode="array">
-							{field => (
-								<div className="space-y-4">
-									{field.state.value?.map((item, i) => (
-										<div key={(item as {id?: string}).id ?? i} className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
-											<div className="flex justify-between items-center">
-												<span className="text-sm font-medium">Evaluation {i + 1}</span>
-												<button type="button" onClick={() => field.removeValue(i)} className="text-xs text-red-500">Remove</button>
-											</div>
-											<div className="grid grid-cols-2 gap-3">
-												<form.Field name={`therapyEvaluations[${i}].evaluationDescription`}>
-													{f => <Field label="Description"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`therapyEvaluations[${i}].locationName`}>
-													{f => <Field label="Location"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-												<form.Field name={`therapyEvaluations[${i}].evaluationDate`}>
-													{f => <Field label="Date"><input type="date" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-												</form.Field>
-											</div>
+					<SectionHeading>Therapy Evaluations</SectionHeading>
+					<form.Field name="therapyEvaluations" mode="array">
+						{field => (
+							<div className="space-y-4">
+								{field.state.value?.map((item, i) => (
+									<div
+										key={(item as { id?: string }).id ?? i}
+										className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-3"
+									>
+										<div className="flex justify-between items-center">
+											<span className="text-sm font-medium">
+												Evaluation {i + 1}
+											</span>
+											<button
+												type="button"
+												onClick={() => field.removeValue(i)}
+												className="text-xs text-red-500"
+											>
+												Remove
+											</button>
 										</div>
-									))}
-									<button type="button" onClick={() => field.pushValue({})} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Evaluation</button>
-								</div>
-							)}
-						</form.Field>
+										<div className="grid grid-cols-2 gap-3">
+											<form.Field
+												name={`therapyEvaluations[${i}].evaluationDescription`}
+											>
+												{f => (
+													<Field label="Description">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field
+												name={`therapyEvaluations[${i}].locationName`}
+											>
+												{f => (
+													<Field label="Location">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field
+												name={`therapyEvaluations[${i}].evaluationDate`}
+											>
+												{f => (
+													<Field label="Date">
+														<input
+															type="date"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+										</div>
+									</div>
+								))}
+								<button
+									type="button"
+									onClick={() => field.pushValue({})}
+									className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+								>
+									+ Add Evaluation
+								</button>
+							</div>
+						)}
+					</form.Field>
 				</div>
 
 				{/* Step 4 – Insurance & Referral */}
 				<div hidden={currentStep !== 4}>
-						<h2 className="text-lg font-semibold">Insurance & Referral</h2>
-						<SectionHeading>Insurance</SectionHeading>
-						<form.Field name="insurance.primaryType">
-							{f => (
-								<div className="flex gap-6 mb-2">
-									{(['medicaid', 'private'] as const).map(opt => (
-										<label key={opt} className="flex items-center gap-2 text-sm capitalize">
-											<input
-												type="radio"
-												name="insurancePrimaryType"
-												checked={f.state.value === opt}
-												onChange={() => {
-													f.handleChange(opt)
-													form.setFieldValue('insurance.primaryProviderName', opt === 'medicaid' ? 'Medicaid' : '')
-												}}
-												className={checkboxClass}
-											/>
-											{opt.charAt(0).toUpperCase() + opt.slice(1)}
-										</label>
-									))}
-								</div>
-							)}
-						</form.Field>
-						<form.Subscribe selector={state => state.values.insurance.primaryType}>
-							{primaryType => (
-								<>
-									{primaryType === 'medicaid' && (
-										<div className="grid grid-cols-2 gap-4">
-											<form.Field name="patient.ssn">
-												{field => (
-													<Field label="SSN">
-														<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-													</Field>
-												)}
-											</form.Field>
-											<form.Field name="patient.medicaidNumber">
-												{field => (
-													<Field label="Medicaid Number">
-														<input type="text" value={field.state.value ?? ''} onChange={e => field.handleChange(e.target.value)} className={inputClass} />
-													</Field>
-												)}
-											</form.Field>
-											{/* <form.Field name="insurance.primaryMedicaidNumber">
-												{f => <Field label="Insurance Medicaid Number"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-											</form.Field> */}
-										</div>
-									)}
-									<div className="grid grid-cols-2 gap-4 mt-2">
-										<form.Field name="insurance.primaryProviderName">
-											{f => (
-												<Field label="Primary Provider">
-													{primaryType === 'medicaid'
-														? <input type="text" value="Medicaid" readOnly className={`${inputClass} bg-zinc-100 dark:bg-zinc-700 text-zinc-500 cursor-not-allowed`} />
-														: <input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} placeholder="Provider name" />
-													}
+					<h2 className="text-lg font-semibold">Insurance & Referral</h2>
+					<SectionHeading>Insurance</SectionHeading>
+					<form.Field name="insurance.primaryType">
+						{f => (
+							<div className="flex gap-6 mb-2">
+								{(['medicaid', 'private'] as const).map(opt => (
+									<label
+										key={opt}
+										className="flex items-center gap-2 text-sm capitalize"
+									>
+										<input
+											type="radio"
+											name="insurancePrimaryType"
+											checked={f.state.value === opt}
+											onChange={() => {
+												f.handleChange(opt)
+												form.setFieldValue(
+													'insurance.primaryProviderName',
+													opt === 'medicaid' ? 'Medicaid' : '',
+												)
+											}}
+											className={checkboxClass}
+										/>
+										{opt.charAt(0).toUpperCase() + opt.slice(1)}
+									</label>
+								))}
+							</div>
+						)}
+					</form.Field>
+					<form.Subscribe
+						selector={state => state.values.insurance.primaryType}
+					>
+						{primaryType => (
+							<>
+								{primaryType === 'medicaid' && (
+									<div className="grid grid-cols-2 gap-4">
+										<form.Field name="patient.ssn">
+											{field => (
+												<Field label="SSN">
+													<input
+														type="text"
+														value={field.state.value ?? ''}
+														onChange={e => field.handleChange(e.target.value)}
+														className={inputClass}
+													/>
 												</Field>
 											)}
 										</form.Field>
-										<form.Field name="insurance.secondaryProviderName">
-											{f => <Field label="Secondary Provider"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+										<form.Field name="patient.medicaidNumber">
+											{field => (
+												<Field label="Medicaid Number">
+													<input
+														type="text"
+														value={field.state.value ?? ''}
+														onChange={e => field.handleChange(e.target.value)}
+														className={inputClass}
+													/>
+												</Field>
+											)}
 										</form.Field>
+										{/* <form.Field name="insurance.primaryMedicaidNumber">
+												{f => <Field label="Insurance Medicaid Number"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+											</form.Field> */}
 									</div>
-								</>
-							)}
-						</form.Subscribe>
-						<form.Field name="insurance.insuranceNotes">
-							{f => <Field label="Notes"><textarea rows={2} value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-						</form.Field>
+								)}
+								<div className="grid grid-cols-2 gap-4 mt-2">
+									<form.Field name="insurance.primaryProviderName">
+										{f => (
+											<Field label="Primary Provider">
+												{primaryType === 'medicaid' ? (
+													<input
+														type="text"
+														value="Medicaid"
+														readOnly
+														className={`${inputClass} bg-zinc-100 dark:bg-zinc-700 text-zinc-500 cursor-not-allowed`}
+													/>
+												) : (
+													<input
+														type="text"
+														value={f.state.value ?? ''}
+														onChange={e => f.handleChange(e.target.value)}
+														className={inputClass}
+														placeholder="Provider name"
+													/>
+												)}
+											</Field>
+										)}
+									</form.Field>
+									<form.Field name="insurance.secondaryProviderName">
+										{f => (
+											<Field label="Secondary Provider">
+												<input
+													type="text"
+													value={f.state.value ?? ''}
+													onChange={e => f.handleChange(e.target.value)}
+													className={inputClass}
+												/>
+											</Field>
+										)}
+									</form.Field>
+								</div>
+							</>
+						)}
+					</form.Subscribe>
+					<form.Field name="insurance.insuranceNotes">
+						{f => (
+							<Field label="Notes">
+								<textarea
+									rows={2}
+									value={f.state.value ?? ''}
+									onChange={e => f.handleChange(e.target.value)}
+									className={inputClass}
+								/>
+							</Field>
+						)}
+					</form.Field>
 
-						<SectionHeading>Referral</SectionHeading>
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="referral.dateOfReferral">
-								{f => <Field label="Date of Referral"><input type="date" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="referral.status">
-								{f => <Field label="Status"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="referral.personCallingReferral">
-								{f => <Field label="Person Calling Referral"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="referral.referralPhone">
-								{f => <Field label="Referral Phone"><input type="tel" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="referral.referralSource">
-								{f => <Field label="Referral Source"><input type="text" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-							<form.Field name="referral.initialTourAndIntakeDate">
-								{f => <Field label="Initial Tour & Intake Date"><input type="date" value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
-							</form.Field>
-						</div>
-						<div className="flex flex-wrap gap-4">
-							<form.Field name="referral.presentlyAtHospital">
-								{f => <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.state.value ?? false} onChange={e => f.handleChange(e.target.checked)} className={checkboxClass} />Presently at Hospital</label>}
-							</form.Field>
-							<form.Field name="referral.transportNeeded">
-								{f => <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.state.value ?? false} onChange={e => f.handleChange(e.target.checked)} className={checkboxClass} />Transport Needed</label>}
-							</form.Field>
-						</div>
-						<form.Field name="referral.notes">
-							{f => <Field label="Notes"><textarea rows={3} value={f.state.value ?? ''} onChange={e => f.handleChange(e.target.value)} className={inputClass} /></Field>}
+					<SectionHeading>Referral</SectionHeading>
+					<div className="grid grid-cols-2 gap-4">
+						<form.Field name="referral.dateOfReferral">
+							{f => (
+								<Field label="Date of Referral">
+									<input
+										type="date"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
 						</form.Field>
+						<form.Field name="referral.status">
+							{f => (
+								<Field label="Status">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="referral.personCallingReferral">
+							{f => (
+								<Field label="Person Calling Referral">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="referral.referralPhone">
+							{f => (
+								<Field label="Referral Phone">
+									<input
+										type="tel"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="referral.referralSource">
+							{f => (
+								<Field label="Referral Source">
+									<input
+										type="text"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+						<form.Field name="referral.initialTourAndIntakeDate">
+							{f => (
+								<Field label="Initial Tour & Intake Date">
+									<input
+										type="date"
+										value={f.state.value ?? ''}
+										onChange={e => f.handleChange(e.target.value)}
+										className={inputClass}
+									/>
+								</Field>
+							)}
+						</form.Field>
+					</div>
+					<div className="flex flex-wrap gap-4">
+						<form.Field name="referral.presentlyAtHospital">
+							{f => (
+								<label className="flex items-center gap-2 text-sm">
+									<input
+										type="checkbox"
+										checked={f.state.value ?? false}
+										onChange={e => f.handleChange(e.target.checked)}
+										className={checkboxClass}
+									/>
+									Presently at Hospital
+								</label>
+							)}
+						</form.Field>
+						<form.Field name="referral.transportNeeded">
+							{f => (
+								<label className="flex items-center gap-2 text-sm">
+									<input
+										type="checkbox"
+										checked={f.state.value ?? false}
+										onChange={e => f.handleChange(e.target.checked)}
+										className={checkboxClass}
+									/>
+									Transport Needed
+								</label>
+							)}
+						</form.Field>
+					</div>
+					<form.Field name="referral.notes">
+						{f => (
+							<Field label="Notes">
+								<textarea
+									rows={3}
+									value={f.state.value ?? ''}
+									onChange={e => f.handleChange(e.target.value)}
+									className={inputClass}
+								/>
+							</Field>
+						)}
+					</form.Field>
 				</div>
 
 				{/* Step 12 – Signature */}
 				<div hidden={currentStep !== TOTAL_STEPS}>
-						<h2 className="text-lg font-semibold">Signature</h2>
-						<div className="space-y-2">
-							<p className={labelClass}>Please sign below *</p>
-							<form.Field name="signatureData">
-								{field => (
-									<SignatureCanvas
-										value={field.state.value ?? ''}
-										onChange={sig => {
-											field.handleChange(sig)
-											form.setFieldValue('signatureDate', new Date().toISOString())
-										}}
-									/>
-								)}
-							</form.Field>
-						</div>
-						<form.Field name="signatureDate">
-							{field =>
-								field.state.value ? (
-									<p className="text-sm italic text-zinc-500">
-										Signed on: {new Date(field.state.value).toLocaleDateString()}
-									</p>
-								) : null
-							}
+					<h2 className="text-lg font-semibold">Signature</h2>
+					<div className="space-y-2">
+						<p className={labelClass}>Please sign below *</p>
+						<form.Field name="signatureData">
+							{field => (
+								<SignatureCanvas
+									value={field.state.value ?? ''}
+									onChange={sig => {
+										field.handleChange(sig)
+										form.setFieldValue(
+											'signatureDate',
+											new Date().toISOString(),
+										)
+									}}
+								/>
+							)}
 						</form.Field>
+					</div>
+					<form.Field name="signatureDate">
+						{field =>
+							field.state.value ? (
+								<p className="text-sm italic text-zinc-500">
+									Signed on: {new Date(field.state.value).toLocaleDateString()}
+								</p>
+							) : null
+						}
+					</form.Field>
 				</div>
 			</form>
 		</div>

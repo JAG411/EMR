@@ -30,7 +30,10 @@ export const formStorage = {
 	},
 
 	// localStorage takes precedence over server data
-	merge: (formId: string, serverData: PartialIntakeFormData): PartialIntakeFormData => {
+	merge: (
+		formId: string,
+		serverData: PartialIntakeFormData,
+	): PartialIntakeFormData => {
 		const localData = formStorage.load(formId)
 		return localData ? { ...serverData, ...localData } : serverData
 	},
