@@ -1,4 +1,4 @@
-import { crypto, type Request } from '@cloudflare/workers-types'
+// import { crypto, type Request } from '@cloudflare/workers-types'
 
 export function getRequestId(request: Request): string {
 	return (
