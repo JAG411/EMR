@@ -236,7 +236,6 @@ export const patientImmunizations = sqliteTable('patient_immunizations', {
 	hiv: integer('hiv', { mode: 'boolean' }).default(false),
 	tuberculosis: integer('tuberculosis', { mode: 'boolean' }).default(false),
 	other: text('other'),
-	customImmunizations: text('custom_immunizations'),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`),

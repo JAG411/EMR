@@ -50,6 +50,13 @@
       "when": 1774621575486,
       "tag": "0006_brainy_the_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1775578852111,
+      "tag": "0007_marvelous_rhino",
+      "breakpoints": true
     }
   ]
 }

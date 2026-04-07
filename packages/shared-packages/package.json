@@ -41,6 +41,10 @@
 		"./db/patients": {
 			"types": "./dist/db/patientService.d.ts",
 			"import": "./dist/db/patientService.js"
+		},
+		"./validation_schemas/intakeForm": {
+			"types": "./dist/validation_schemas/intakeForm.d.ts",
+			"import": "./dist/validation_schemas/intakeForm.js"
 		}
 	},
 	"scripts": {
@@ -63,6 +67,7 @@
 		"@cloudflare/workers-types": "^4.20260214.0",
 		"better-auth": "^1.4.18",
 		"better-sqlite3": "12.5.0",
-		"drizzle-orm": "0.45.1"
+		"drizzle-orm": "0.45.1",
+		"zod": "^4.3.6"
 	}
 }

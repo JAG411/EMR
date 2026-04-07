@@ -74,7 +74,6 @@ export type UpsertImmunizationsData = {
 	hiv?: boolean
 	tuberculosis?: boolean
 	other?: string | null
-	customImmunizations?: string | null
 }
 
 export type UpsertHospitalInfoData = {
@@ -317,15 +316,13 @@ export async function upsertPatientFeeding(
 			.set({ ...data, updatedAt: now })
 			.where(eq(patientFeeding.patientId, patientId))
 	} else {
-		await db
-			.insert(patientFeeding)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(patientFeeding).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -346,15 +343,13 @@ export async function upsertPatientMedicalHistory(
 			.set({ ...data, updatedAt: now })
 			.where(eq(patientMedicalHistory.patientId, patientId))
 	} else {
-		await db
-			.insert(patientMedicalHistory)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(patientMedicalHistory).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -375,15 +370,13 @@ export async function upsertPatientImmunizations(
 			.set({ ...data, updatedAt: now })
 			.where(eq(patientImmunizations.patientId, patientId))
 	} else {
-		await db
-			.insert(patientImmunizations)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(patientImmunizations).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -404,15 +397,13 @@ export async function upsertPatientHospitalInfo(
 			.set({ ...data, updatedAt: now })
 			.where(eq(patientHospitalInfo.patientId, patientId))
 	} else {
-		await db
-			.insert(patientHospitalInfo)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(patientHospitalInfo).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -433,15 +424,13 @@ export async function upsertPatientInsurance(
 			.set({ ...data, updatedAt: now })
 			.where(eq(patientInsurance.patientId, patientId))
 	} else {
-		await db
-			.insert(patientInsurance)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(patientInsurance).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -462,15 +451,13 @@ export async function upsertReferral(
 			.set({ ...data, updatedAt: now })
 			.where(eq(referrals.patientId, patientId))
 	} else {
-		await db
-			.insert(referrals)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(referrals).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -495,15 +482,13 @@ export async function upsertHomeCareProvider(
 			.set({ ...data, updatedAt: now })
 			.where(eq(homeCareProviders.patientId, patientId))
 	} else {
-		await db
-			.insert(homeCareProviders)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(homeCareProviders).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -528,15 +513,13 @@ export async function upsertDmeProvider(
 			.set({ ...data, updatedAt: now })
 			.where(eq(dmeProviders.patientId, patientId))
 	} else {
-		await db
-			.insert(dmeProviders)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(dmeProviders).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -561,15 +544,13 @@ export async function upsertPatientPharmacy(
 			.set({ ...data, updatedAt: now })
 			.where(eq(patientPharmacies.patientId, patientId))
 	} else {
-		await db
-			.insert(patientPharmacies)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(patientPharmacies).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -590,15 +571,13 @@ export async function upsertSocialServicesProvider(
 			.set({ ...data, updatedAt: now })
 			.where(eq(socialServicesProviders.patientId, patientId))
 	} else {
-		await db
-			.insert(socialServicesProviders)
-			.values({
-				id: crypto.randomUUID(),
-				patientId,
-				...data,
-				createdAt: now,
-				updatedAt: now,
-			})
+		await db.insert(socialServicesProviders).values({
+			id: crypto.randomUUID(),
+			patientId,
+			...data,
+			createdAt: now,
+			updatedAt: now,
+		})
 	}
 }
 
@@ -615,15 +594,13 @@ export async function addMedication(
 	},
 ) {
 	const now = new Date()
-	await db
-		.insert(patientMedications)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(patientMedications).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteMedication(db: AppDB, medicationId: string) {
@@ -638,15 +615,13 @@ export async function addHouseholdMember(
 	data: { name: string; relationship?: string | null },
 ) {
 	const now = new Date()
-	await db
-		.insert(householdMembers)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(householdMembers).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteHouseholdMember(db: AppDB, memberId: string) {
@@ -668,15 +643,13 @@ export async function addGuardian(
 	},
 ) {
 	const now = new Date()
-	await db
-		.insert(guardians)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(guardians).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteGuardian(db: AppDB, guardianId: string) {
@@ -696,15 +669,13 @@ export async function addReleaseContact(
 	},
 ) {
 	const now = new Date()
-	await db
-		.insert(releaseContacts)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(releaseContacts).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteReleaseContact(db: AppDB, contactId: string) {
@@ -717,15 +688,13 @@ export async function addAllergy(
 	data: { allergen: string; reaction?: string | null },
 ) {
 	const now = new Date()
-	await db
-		.insert(patientAllergies)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(patientAllergies).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteAllergy(db: AppDB, allergyId: string) {
@@ -742,15 +711,13 @@ export async function addDiagnosis(
 	},
 ) {
 	const now = new Date()
-	await db
-		.insert(patientDiagnoses)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(patientDiagnoses).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteDiagnosis(db: AppDB, diagnosisId: string) {
@@ -763,15 +730,13 @@ export async function addSurgery(
 	data: { orderIndex: number; surgeryName: string },
 ) {
 	const now = new Date()
-	await db
-		.insert(patientSurgeries)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(patientSurgeries).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteSurgery(db: AppDB, surgeryId: string) {
@@ -796,15 +761,13 @@ export async function addPhysician(
 	},
 ) {
 	const now = new Date()
-	await db
-		.insert(patientPhysicians)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(patientPhysicians).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deletePhysician(db: AppDB, physicianId: string) {
@@ -823,15 +786,13 @@ export async function addTherapyEvaluation(
 	},
 ) {
 	const now = new Date()
-	await db
-		.insert(therapyEvaluations)
-		.values({
-			id: crypto.randomUUID(),
-			patientId,
-			...data,
-			createdAt: now,
-			updatedAt: now,
-		})
+	await db.insert(therapyEvaluations).values({
+		id: crypto.randomUUID(),
+		patientId,
+		...data,
+		createdAt: now,
+		updatedAt: now,
+	})
 }
 
 export async function deleteTherapyEvaluation(db: AppDB, evaluationId: string) {
@@ -988,151 +949,133 @@ export async function completeIntakeFormAndCreatePatient(
 	// Insert list sections
 	if (Array.isArray(data.medications)) {
 		for (const m of data.medications) {
-			await db
-				.insert(patientMedications)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					medicationName: m.medicationName ?? '',
-					dosage: m.dosage ?? null,
-					frequency: m.frequency ?? null,
-					prescribedBy: m.prescribedBy ?? null,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(patientMedications).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				medicationName: m.medicationName ?? '',
+				dosage: m.dosage ?? null,
+				frequency: m.frequency ?? null,
+				prescribedBy: m.prescribedBy ?? null,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.householdMembers)) {
 		for (const m of data.householdMembers) {
-			await db
-				.insert(householdMembers)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					name: m.name ?? '',
-					relationship: m.relationship ?? null,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(householdMembers).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				name: m.name ?? '',
+				relationship: m.relationship ?? null,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.guardians)) {
 		for (const [i, g] of data.guardians.entries()) {
-			await db
-				.insert(guardians)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					orderIndex: g.orderIndex ?? i + 1,
-					firstName: g.firstName ?? '',
-					lastName: g.lastName ?? null,
-					relationship: g.relationship ?? null,
-					phone: g.phone ?? null,
-					secondaryPhone: g.secondaryPhone ?? null,
-					email: g.email ?? null,
-					primaryLanguage: g.primaryLanguage ?? null,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(guardians).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				orderIndex: g.orderIndex ?? i + 1,
+				firstName: g.firstName ?? '',
+				lastName: g.lastName ?? null,
+				relationship: g.relationship ?? null,
+				phone: g.phone ?? null,
+				secondaryPhone: g.secondaryPhone ?? null,
+				email: g.email ?? null,
+				primaryLanguage: g.primaryLanguage ?? null,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.releaseContacts)) {
 		for (const c of data.releaseContacts) {
-			await db
-				.insert(releaseContacts)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					firstName: c.firstName ?? '',
-					lastName: c.lastName ?? null,
-					relationship: c.relationship ?? null,
-					phone: c.phone ?? null,
-					secondaryPhone: c.secondaryPhone ?? null,
-					idOnFile: c.idOnFile ?? false,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(releaseContacts).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				firstName: c.firstName ?? '',
+				lastName: c.lastName ?? null,
+				relationship: c.relationship ?? null,
+				phone: c.phone ?? null,
+				secondaryPhone: c.secondaryPhone ?? null,
+				idOnFile: c.idOnFile ?? false,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.allergies)) {
 		for (const a of data.allergies) {
-			await db
-				.insert(patientAllergies)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					allergen: a.allergen ?? '',
-					reaction: a.reaction ?? null,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(patientAllergies).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				allergen: a.allergen ?? '',
+				reaction: a.reaction ?? null,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.diagnoses)) {
 		for (const [i, d] of data.diagnoses.entries()) {
-			await db
-				.insert(patientDiagnoses)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					orderIndex: d.orderIndex ?? i + 1,
-					diagnosisCode: d.diagnosisCode ?? null,
-					description: d.description ?? null,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(patientDiagnoses).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				orderIndex: d.orderIndex ?? i + 1,
+				diagnosisCode: d.diagnosisCode ?? null,
+				description: d.description ?? null,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.surgeries)) {
 		for (const [i, s] of data.surgeries.entries()) {
-			await db
-				.insert(patientSurgeries)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					orderIndex: s.orderIndex ?? i + 1,
-					surgeryName: s.surgeryName ?? '',
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(patientSurgeries).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				orderIndex: s.orderIndex ?? i + 1,
+				surgeryName: s.surgeryName ?? '',
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.physicians)) {
 		for (const [i, p] of data.physicians.entries()) {
-			await db
-				.insert(patientPhysicians)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					orderIndex: p.orderIndex ?? i + 1,
-					isPrimary: p.isPrimary ?? false,
-					firstName: p.firstName ?? null,
-					lastName: p.lastName ?? null,
-					middleInitial: p.middleInitial ?? null,
-					specialty: p.specialty ?? null,
-					practiceGroup: p.practiceGroup ?? null,
-					npi: p.npi ?? null,
-					phone: p.phone ?? null,
-					fax: p.fax ?? null,
-					address: p.address ?? null,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(patientPhysicians).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				orderIndex: p.orderIndex ?? i + 1,
+				isPrimary: p.isPrimary ?? false,
+				firstName: p.firstName ?? null,
+				lastName: p.lastName ?? null,
+				middleInitial: p.middleInitial ?? null,
+				specialty: p.specialty ?? null,
+				practiceGroup: p.practiceGroup ?? null,
+				npi: p.npi ?? null,
+				phone: p.phone ?? null,
+				fax: p.fax ?? null,
+				address: p.address ?? null,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 	if (Array.isArray(data.therapyEvaluations)) {
 		for (const t of data.therapyEvaluations) {
-			await db
-				.insert(therapyEvaluations)
-				.values({
-					id: crypto.randomUUID(),
-					patientId: pid,
-					evaluationDescription: t.evaluationDescription ?? null,
-					locationName: t.locationName ?? null,
-					evaluationDate: t.evaluationDate ?? null,
-					createdAt: now,
-					updatedAt: now,
-				})
+			await db.insert(therapyEvaluations).values({
+				id: crypto.randomUUID(),
+				patientId: pid,
+				evaluationDescription: t.evaluationDescription ?? null,
+				locationName: t.locationName ?? null,
+				evaluationDate: t.evaluationDate ?? null,
+				createdAt: now,
+				updatedAt: now,
+			})
 		}
 	}
 

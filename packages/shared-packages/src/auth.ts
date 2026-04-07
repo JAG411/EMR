@@ -138,7 +138,7 @@ async function sendEmail({ to, subject, text, html }: SendEmailOptions) {
 			Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
 		},
 		body: JSON.stringify({
-			from: 'onboarding@resend.dev',
+			from: 'resend@brainchildeducation.com',
 			to,
 			subject,
 			text,

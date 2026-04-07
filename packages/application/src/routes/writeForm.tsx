@@ -30,6 +30,7 @@ import type {
 	PhysicianEntry,
 } from '../lib/formTypes'
 import { authMiddleware } from '../middleware/auth'
+import { IntakeFormSchema } from '@start-concepts/shared-packages/validation_schemas/intakeForm'
 
 // ─── Server functions ────────────────────────────────────────────────────────
 
@@ -147,7 +148,6 @@ const FORM_DEFAULT_VALUES = {
 		hiv: false,
 		tuberculosis: false,
 		other: '',
-		customImmunizations: '',
 	},
 	feeding: {
 		formula: '',
@@ -198,14 +198,20 @@ const FORM_DEFAULT_VALUES = {
 function Field({
 	label,
 	children,
+	errors,
 }: {
 	label: string
 	children: React.ReactNode
+	errors?: ({ message: string } | undefined)[]
 }) {
+	const firstError = errors?.find(e => e !== undefined)
 	return (
 		<div className="space-y-1">
 			<p className={labelClass}>{label}</p>
 			{children}
+			{firstError && (
+				<p className="text-xs text-red-500">{firstError.message}</p>
+			)}
 		</div>
 	)
 }
@@ -276,6 +282,7 @@ function FormBody({
 
 	const form = useForm({
 		defaultValues: initialFormValues,
+		validators: { onChange: IntakeFormSchema },
 		onSubmit: async ({ value }) => {
 			if (!value.signatureData) {
 				toast.error('Please provide a signature before submitting.')
@@ -372,7 +379,8 @@ function FormBody({
 					<div className="grid grid-cols-2 gap-4">
 						<form.Field name="patient.firstName">
 							{field => (
-								<Field label="First Name *">
+								<Field label="First Name"
+									   errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -384,7 +392,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.lastName">
 							{field => (
-								<Field label="Last Name *">
+								<Field label="Last Name" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -783,6 +791,19 @@ function FormBody({
 													</Field>
 												)}
 											</form.Field>
+											<form.Field name="feeding.route">
+												{field => (
+													<Field label="Route">
+														<input
+															type="text"
+															value={field.state.value ?? ''}
+															onChange={e => field.handleChange(e.target.value)}
+															className={inputClass}
+															placeholder="e.g. oral, NG tube"
+														/>
+													</Field>
+												)}
+											</form.Field>
 											{feedingType === 'breastfed' && (
 												<form.Field name="feeding.breastfedDuration">
 													{field => (
@@ -1072,6 +1093,18 @@ function FormBody({
 													</Field>
 												)}
 											</form.Field>
+											<form.Field name={`guardians[${i}].secondaryPhone`}>
+												{f => (
+													<Field label="Secondary Phone">
+														<input
+															type="tel"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
 											<form.Field name={`guardians[${i}].email`}>
 												{f => (
 													<Field label="Email">
@@ -1176,6 +1209,18 @@ function FormBody({
 											<form.Field name={`releaseContacts[${i}].phone`}>
 												{f => (
 													<Field label="Phone">
+														<input
+															type="tel"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`releaseContacts[${i}].secondaryPhone`}>
+												{f => (
+													<Field label="Secondary Phone">
 														<input
 															type="tel"
 															value={f.state.value ?? ''}
@@ -1401,6 +1446,19 @@ function FormBody({
 													</Field>
 												)}
 											</form.Field>
+											<form.Field name={`physicians[${i}].middleInitial`}>
+												{f => (
+													<Field label="Middle Initial">
+														<input
+															type="text"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+															maxLength={1}
+														/>
+													</Field>
+												)}
+											</form.Field>
 											<form.Field name={`physicians[${i}].lastName`}>
 												{f => (
 													<Field label="Last Name">
@@ -1454,6 +1512,30 @@ function FormBody({
 													<Field label="Phone">
 														<input
 															type="tel"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`physicians[${i}].fax`}>
+												{f => (
+													<Field label="Fax">
+														<input
+															type="tel"
+															value={f.state.value ?? ''}
+															onChange={e => f.handleChange(e.target.value)}
+															className={inputClass}
+														/>
+													</Field>
+												)}
+											</form.Field>
+											<form.Field name={`physicians[${i}].address`}>
+												{f => (
+													<Field label="Address">
+														<input
+															type="text"
 															value={f.state.value ?? ''}
 															onChange={e => f.handleChange(e.target.value)}
 															className={inputClass}

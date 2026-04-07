@@ -1,0 +1,1 @@
+ALTER TABLE `patient_immunizations` DROP COLUMN `custom_immunizations`;

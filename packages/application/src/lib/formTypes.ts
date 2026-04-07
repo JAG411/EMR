@@ -47,7 +47,6 @@ export interface ImmunizationsData {
 	hiv?: boolean
 	tuberculosis?: boolean
 	other?: string | null
-	customImmunizations?: string | null
 }
 
 export interface MedicationEntry {
@@ -66,7 +65,7 @@ export interface HouseholdMemberEntry {
 
 export interface GuardianEntry {
 	id?: string
-	orderIndex: number
+	orderIndex?: number
 	isPrimary?: boolean
 	firstName: string
 	lastName?: string | null
@@ -100,20 +99,20 @@ export interface HospitalInfoData {
 
 export interface DiagnosisEntry {
 	id?: string
-	orderIndex: number
+	orderIndex?: number
 	diagnosisCode?: string | null
 	description?: string | null
 }
 
 export interface SurgeryEntry {
 	id?: string
-	orderIndex: number
+	orderIndex?: number
 	surgeryName: string
 }
 
 export interface PhysicianEntry {
 	id?: string
-	orderIndex: number
+	orderIndex?: number
 	isPrimary?: boolean
 	firstName?: string | null
 	lastName?: string | null
