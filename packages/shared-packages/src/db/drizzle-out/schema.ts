@@ -13,6 +13,9 @@ export const user = sqliteTable('user', {
 		.notNull()
 		.default('role_parent')
 		.references(() => role.id),
+	banned: integer('banned', { mode: 'boolean' }),
+	banReason: text('ban_reason'),
+	banExpires: integer('ban_expires', { mode: 'timestamp' }),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`),
@@ -30,6 +33,7 @@ export const session = sqliteTable('session', {
 	expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull(),
 	ipAddress: text('ip_address'),
 	userAgent: text('user_agent'),
+	impersonatedBy: text('impersonated_by'),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`),
@@ -540,6 +544,7 @@ export const intakeForms = sqliteTable('intake_forms', {
 		.notNull()
 		.default('draft'),
 	createdByUserId: text('created_by_user_id').references(() => user.id),
+	assignedToUserId: text('assigned_to_user_id').references(() => user.id),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`),

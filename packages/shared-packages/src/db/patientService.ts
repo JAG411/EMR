@@ -22,6 +22,7 @@ import {
 	releaseContacts,
 	socialServicesProviders,
 	therapyEvaluations,
+	user,
 } from './drizzle-out/schema'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -820,8 +821,55 @@ export async function getIntakeForm(db: AppDB, formId: string) {
 		signatureData: row.signatureData,
 		signatureDate: row.signatureDate,
 		status: row.status,
+		assignedToUserId: row.assignedToUserId,
 		draftData: row.draftData ? (JSON.parse(row.draftData) as AnySection) : null,
 	}
+}
+
+export async function assignIntakeFormToUser(
+	db: AppDB,
+	formId: string,
+	userId: string,
+) {
+	await db
+		.update(intakeForms)
+		.set({ assignedToUserId: userId, updatedAt: new Date() })
+		.where(eq(intakeForms.id, formId))
+}
+
+export async function listAssignedIntakeForms(db: AppDB, userId: string) {
+	return db
+		.select({
+			id: intakeForms.id,
+			status: intakeForms.status,
+			assignedToUserId: intakeForms.assignedToUserId,
+			createdAt: intakeForms.createdAt,
+			updatedAt: intakeForms.updatedAt,
+		})
+		.from(intakeForms)
+		.where(eq(intakeForms.assignedToUserId, userId))
+		.orderBy(intakeForms.updatedAt)
+}
+
+export async function listParentUsers(db: AppDB) {
+	return db
+		.select({ id: user.id, name: user.name, email: user.email })
+		.from(user)
+		.where(eq(user.role, 'role_parent'))
+		.orderBy(user.name)
+}
+
+export async function listAllIntakeForms(db: AppDB) {
+	return db
+		.select({
+			id: intakeForms.id,
+			status: intakeForms.status,
+			assignedToUserId: intakeForms.assignedToUserId,
+			createdAt: intakeForms.createdAt,
+			updatedAt: intakeForms.updatedAt,
+		})
+		.from(intakeForms)
+		.orderBy(intakeForms.updatedAt)
 }
 
 export async function saveIntakeFormDraft(
@@ -831,6 +879,7 @@ export async function saveIntakeFormDraft(
 	signatureData?: string | null,
 	signatureDate?: string | null,
 	userId?: string | null,
+	assignedToUserId?: string | null,
 ) {
 	const now = new Date()
 	const existing = await db
@@ -871,6 +920,7 @@ export async function saveIntakeFormDraft(
 			signatureDate: signatureDate ? new Date(signatureDate) : null,
 			status: 'draft',
 			createdByUserId: userId ?? null,
+			assignedToUserId: assignedToUserId ?? null,
 			createdAt: now,
 			updatedAt: now,
 		})

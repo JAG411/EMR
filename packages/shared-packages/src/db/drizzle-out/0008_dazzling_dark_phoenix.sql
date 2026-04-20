@@ -1,0 +1,1 @@
+ALTER TABLE `intake_forms` ADD `assigned_to_user_id` text REFERENCES user(id);

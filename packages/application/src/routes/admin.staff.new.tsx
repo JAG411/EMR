@@ -23,7 +23,8 @@ const loadRoles = createServerFn()
 	.middleware([authMiddleware])
 	.handler(async () => {
 		await requireAdmin()
-		return getAvailableRoles(getDB(env.DB))
+		const roles = await getAvailableRoles(getDB(env.DB))
+		return roles.filter(r => r.id !== 'role_parent')
 	})
 
 const createStaffUserFn = createServerFn({ method: 'POST' })
@@ -31,29 +32,20 @@ const createStaffUserFn = createServerFn({ method: 'POST' })
 	.middleware([authMiddleware])
 	.handler(async ({ data }) => {
 		await requireAdmin()
-		const db = getDB(env.DB)
 
-		const existing = await db.query.user.findFirst({
-			where: (u, { eq }) => eq(u.email, data.email),
-		})
-		if (existing) throw new Error('A user with this email already exists')
+		if (data.roleId === 'role_parent') throw new Error('Invalid role selected')
 
-		const [roleExists] = await db.query.role.findMany({
-			where: (r, { eq }) => eq(r.id, data.roleId),
-		})
-		if (!roleExists) throw new Error('Invalid role selected')
+		const auth = getAuth(env.DB)
 
-		await db
-			.insert((await import('@start-concepts/shared-packages/schema')).user)
-			.values({
-				id: crypto.randomUUID(),
+		const result = await auth.api.createUser({
+			body: {
 				name: data.name,
 				email: data.email,
-				emailVerified: true,
-				role: data.roleId,
-			})
+				data: { emailVerified: true, role: data.roleId },
+			},
+		})
 
-		return { email: data.email, roleName: roleExists.name }
+		return { email: data.email, roleName: result.user.role as string }
 	})
 
 export const Route = createFileRoute('/admin/staff/new')({

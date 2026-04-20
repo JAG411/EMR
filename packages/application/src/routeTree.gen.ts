@@ -23,6 +23,8 @@ import { Route as AuthResendEmailRouteImport } from './routes/_auth/resendEmail'
 import { Route as AuthNewPasswordRouteImport } from './routes/_auth/newPassword'
 import { Route as AuthLoginPinRouteImport } from './routes/_auth/loginPin'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as StaffParentNewRouteImport } from './routes/staff.parent.new'
+import { Route as StaffIntakeNewRouteImport } from './routes/staff.intake.new'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AdminStaffNewRouteImport } from './routes/admin.staff.new'
 
@@ -96,6 +98,16 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffParentNewRoute = StaffParentNewRouteImport.update({
+  id: '/staff/parent/new',
+  path: '/staff/parent/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffIntakeNewRoute = StaffIntakeNewRouteImport.update({
+  id: '/staff/intake/new',
+  path: '/staff/intake/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -124,6 +136,8 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof AdminRolesRoute
   '/admin/staff/new': typeof AdminStaffNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/staff/intake/new': typeof StaffIntakeNewRoute
+  '/staff/parent/new': typeof StaffParentNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,6 +156,8 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof AdminRolesRoute
   '/admin/staff/new': typeof AdminStaffNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/staff/intake/new': typeof StaffIntakeNewRoute
+  '/staff/parent/new': typeof StaffParentNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,6 +177,8 @@ export interface FileRoutesById {
   '/admin/roles': typeof AdminRolesRoute
   '/admin/staff/new': typeof AdminStaffNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/staff/intake/new': typeof StaffIntakeNewRoute
+  '/staff/parent/new': typeof StaffParentNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +199,8 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/staff/new'
     | '/api/auth/$'
+    | '/staff/intake/new'
+    | '/staff/parent/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +219,8 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/staff/new'
     | '/api/auth/$'
+    | '/staff/intake/new'
+    | '/staff/parent/new'
   id:
     | '__root__'
     | '/'
@@ -217,6 +239,8 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/staff/new'
     | '/api/auth/$'
+    | '/staff/intake/new'
+    | '/staff/parent/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +260,8 @@ export interface RootRouteChildren {
   AdminRolesRoute: typeof AdminRolesRoute
   AdminStaffNewRoute: typeof AdminStaffNewRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  StaffIntakeNewRoute: typeof StaffIntakeNewRoute
+  StaffParentNewRoute: typeof StaffParentNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -338,6 +364,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff/parent/new': {
+      id: '/staff/parent/new'
+      path: '/staff/parent/new'
+      fullPath: '/staff/parent/new'
+      preLoaderRoute: typeof StaffParentNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff/intake/new': {
+      id: '/staff/intake/new'
+      path: '/staff/intake/new'
+      fullPath: '/staff/intake/new'
+      preLoaderRoute: typeof StaffIntakeNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -372,6 +412,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRolesRoute: AdminRolesRoute,
   AdminStaffNewRoute: AdminStaffNewRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  StaffIntakeNewRoute: StaffIntakeNewRoute,
+  StaffParentNewRoute: StaffParentNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

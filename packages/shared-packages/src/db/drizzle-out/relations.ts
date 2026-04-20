@@ -35,6 +35,7 @@ export const userRelations = relations(user, ({ many, one }) => ({
 	accounts: many(account),
 	role: one(role, { fields: [user.role], references: [role.id] }),
 	patients: many(patients),
+	assignedIntakeForms: many(intakeForms, { relationName: 'intakeFormAssignedTo' }),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -313,5 +314,11 @@ export const intakeFormsRelations = relations(intakeForms, ({ one }) => ({
 	createdByUser: one(user, {
 		fields: [intakeForms.createdByUserId],
 		references: [user.id],
+		relationName: 'intakeFormCreatedBy',
+	}),
+	assignedToUser: one(user, {
+		fields: [intakeForms.assignedToUserId],
+		references: [user.id],
+		relationName: 'intakeFormAssignedTo',
 	}),
 }))

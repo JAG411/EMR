@@ -1,7 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { magicLink } from 'better-auth/plugins'
+import { admin, magicLink } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { eq } from 'drizzle-orm'
 import { getDB } from './database'
@@ -69,6 +69,7 @@ export function createAuth(d1: D1Database) {
 			expiresIn: 60 * 60 * 24, // 1 day
 		},
 		plugins: [
+			admin(),
 			tanstackStartCookies(),
 			magicLink({
 				sendMagicLink: async ({ email, token, url }, request) => {

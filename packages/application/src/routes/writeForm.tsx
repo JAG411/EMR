@@ -36,12 +36,21 @@ import { IntakeFormSchema } from '@start-concepts/shared-packages/validation_sch
 
 const checkAuthAndPermission = createServerFn()
 	.middleware([authMiddleware])
-	.handler(async () => {
+	.inputValidator((d: { formId?: string }) => d)
+	.handler(async ({ data }) => {
 		const auth = getAuth(env.DB)
 		const session = await auth.api.getSession({ headers: getRequestHeaders() })
 		const db = getDB(env.DB)
 		const canWrite = await writeForm(db, session?.user ?? null)
 		if (!canWrite) throw redirect({ to: '/dashboard' })
+		const role = (session?.user as { role?: string })?.role
+		if (role === 'role_parent') {
+			if (!data.formId) throw redirect({ to: '/dashboard' })
+			const form = await getIntakeForm(db, data.formId) as { assignedToUserId?: string | null } | null
+			if (!form || form.assignedToUserId !== session?.user?.id) {
+				throw redirect({ to: '/dashboard' })
+			}
+		}
 		return { authenticated: true }
 	})
 
@@ -60,6 +69,7 @@ const saveFormFn = createServerFn({ method: 'POST' })
 			draftData: PartialIntakeFormData
 			signatureData?: string
 			signatureDate?: string
+			assignedToUserId?: string
 		}) => d,
 	)
 	.handler(async ({ data }) => {
@@ -72,6 +82,7 @@ const saveFormFn = createServerFn({ method: 'POST' })
 			data.signatureData,
 			data.signatureDate,
 			session?.user?.id,
+			data.assignedToUserId,
 		)
 	})
 
@@ -87,9 +98,10 @@ const completeFormFn = createServerFn({ method: 'POST' })
 export const Route = createFileRoute('/writeForm')({
 	validateSearch: (search: Record<string, unknown>) => ({
 		formId: search.formId as string | undefined,
+		assignedTo: search.assignedTo as string | undefined,
 	}),
-	beforeLoad: async () => {
-		await checkAuthAndPermission()
+	beforeLoad: async ({ search }) => {
+		await checkAuthAndPermission({ data: { formId: search.formId } })
 	},
 	loader: async ({ location }) => {
 		const { formId } = location.search as { formId?: string }
@@ -235,7 +247,7 @@ function GroupHeading({ children }: { children: React.ReactNode }) {
 // ─── Component ───────────────────────────────────────────────────────────────
 
 function RouteComponent() {
-	const { formId } = Route.useSearch()
+	const { formId, assignedTo } = Route.useSearch()
 	const serverData = Route.useLoaderData()
 	const navigate = useNavigate()
 
@@ -244,23 +256,25 @@ function RouteComponent() {
 		if (!formId) {
 			navigate({
 				to: '/writeForm',
-				search: { formId: crypto.randomUUID() },
+				search: { formId: crypto.randomUUID(), assignedTo },
 				replace: true,
 			})
 		}
-	}, [formId, navigate])
+	}, [formId, assignedTo, navigate])
 
 	if (!formId) return null
 
 	// key={formId} ensures FormBody remounts (and re-reads localStorage) if the formId ever changes
-	return <FormBody key={formId} formId={formId} serverData={serverData} />
+	return <FormBody key={formId} formId={formId} assignedTo={assignedTo} serverData={serverData} />
 }
 
 function FormBody({
 	formId,
+	assignedTo,
 	serverData,
 }: {
 	formId: string
+	assignedTo?: string
 	serverData: Awaited<ReturnType<typeof loadFormFn>> | null
 }) {
 	const navigate = useNavigate()
@@ -297,6 +311,7 @@ function FormBody({
 						draftData: patientData,
 						signatureData: signatureData ?? undefined,
 						signatureDate: signatureDate ?? undefined,
+						assignedToUserId: assignedTo,
 					},
 				})
 				await completeFormFn({ data: { formId } })
@@ -335,6 +350,7 @@ function FormBody({
 					draftData: patientData,
 					signatureData: signatureData ?? undefined,
 					signatureDate: signatureDate ?? undefined,
+					assignedToUserId: assignedTo,
 				},
 			})
 		} catch {
