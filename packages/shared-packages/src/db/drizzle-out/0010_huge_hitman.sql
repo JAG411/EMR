@@ -1,0 +1,1 @@
+ALTER TABLE `intake_forms` ADD `last_notified_at` integer;

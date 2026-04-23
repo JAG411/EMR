@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { getAuth } from '@start-concepts/shared-packages/auth'
 import { getDB } from '@start-concepts/shared-packages/database'
-import { listParentUsers } from '@start-concepts/shared-packages/db/patients'
+import { listParentUsers, saveIntakeFormDraft } from '@start-concepts/shared-packages/db/patients'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
@@ -31,7 +31,8 @@ const createParentFn = createServerFn({ method: 'POST' })
 	.middleware([authMiddleware])
 	.handler(async ({ data }) => {
 		await requireStaff()
-		if (!/^\d{6}$/.test(data.pin)) throw new Error('PIN must be exactly 6 digits')
+		if (!/^\d{6}$/.test(data.pin))
+			throw new Error('PIN must be exactly 6 digits')
 		const auth = getAuth(env.DB)
 		const result = await auth.api.createUser({
 			body: {
@@ -42,6 +43,29 @@ const createParentFn = createServerFn({ method: 'POST' })
 			},
 		})
 		return { id: result.user.id as string }
+	})
+
+const createFormFn = createServerFn({ method: 'POST' })
+	.middleware([authMiddleware])
+	.inputValidator((d: { formId: string; assignedToUserId: string }) => d)
+	.handler(async ({ data }) => {
+		await requireStaff()
+		const auth = getAuth(env.DB)
+		const session = await auth.api.getSession({ headers: getRequestHeaders() })
+		await saveIntakeFormDraft(
+			getDB(env.DB),
+			data.formId,
+			null,
+			null,
+			session?.user?.id ?? null,
+			data.assignedToUserId,
+		)
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
+		await dataService.fetch(`https://internal/intake-form/created?formId=${data.formId}`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ formId: data.formId }),
+		})
 	})
 
 type ParentUser = Awaited<ReturnType<typeof listParentUsers>>[number]
@@ -74,10 +98,12 @@ function IntakeNewPage() {
 			p.email.toLowerCase().includes(search.toLowerCase()),
 	)
 
-	function startForm(userId: string) {
+	async function startForm(userId: string) {
+		const formId = crypto.randomUUID()
+		await createFormFn({ data: { formId, assignedToUserId: userId } })
 		navigate({
 			to: '/writeForm',
-			search: { formId: crypto.randomUUID(), assignedTo: userId },
+			search: { formId, assignedTo: userId },
 		})
 	}
 
@@ -149,26 +175,29 @@ function IntakeNewPage() {
 					) : (
 						<ul className="divide-y divide-zinc-100 dark:divide-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden">
 							{filtered.map(p => (
-								<li
-									key={p.id}
-									onClick={() => setSelectedId(p.id)}
-									className={`flex items-center justify-between px-4 py-3 cursor-pointer transition-colors ${
-										selectedId === p.id
-											? 'bg-blue-50 dark:bg-blue-950/30'
-											: 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
-									}`}
-								>
-									<div>
-										<p className="text-sm font-medium text-zinc-900 dark:text-white">
-											{p.name}
-										</p>
-										<p className="text-xs text-zinc-500">{p.email}</p>
-									</div>
-									{selectedId === p.id && (
-										<span className="text-blue-600 dark:text-blue-400 text-sm font-medium">
-											Selected
-										</span>
-									)}
+								<li key={p.id}>
+									<button
+										type="button"
+										onClick={() => setSelectedId(p.id)}
+										aria-pressed={selectedId === p.id}
+										className={`w-full flex items-center justify-between px-4 py-3 transition-colors ${
+											selectedId === p.id
+												? 'bg-blue-50 dark:bg-blue-950/30'
+												: 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
+										}`}
+									>
+										<div>
+											<p className="text-sm font-medium text-zinc-900 dark:text-white">
+												{p.name}
+											</p>
+											<p className="text-xs text-zinc-500">{p.email}</p>
+										</div>
+										{selectedId === p.id && (
+											<span className="text-blue-600 dark:text-blue-400 text-sm font-medium">
+												Selected
+											</span>
+										)}
+									</button>
 								</li>
 							))}
 						</ul>

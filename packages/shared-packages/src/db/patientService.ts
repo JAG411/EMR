@@ -875,7 +875,6 @@ export async function listAllIntakeForms(db: AppDB) {
 export async function saveIntakeFormDraft(
 	db: AppDB,
 	formId: string,
-	draftData: AnySection,
 	signatureData?: string | null,
 	signatureDate?: string | null,
 	userId?: string | null,
@@ -892,12 +891,10 @@ export async function saveIntakeFormDraft(
 		.where(eq(intakeForms.id, formId))
 		.limit(1)
 
-	const draftJson = JSON.stringify(draftData)
 	if (existing[0]) {
 		await db
 			.update(intakeForms)
 			.set({
-				draftData: draftJson,
 				signatureData:
 					signatureData !== undefined
 						? signatureData
@@ -915,10 +912,10 @@ export async function saveIntakeFormDraft(
 		await db.insert(intakeForms).values({
 			id: formId,
 			patientId: null,
-			draftData: draftJson,
+			draftData: null,
 			signatureData: signatureData ?? null,
 			signatureDate: signatureDate ? new Date(signatureDate) : null,
-			status: 'draft',
+			status: 'incomplete',
 			createdByUserId: userId ?? null,
 			assignedToUserId: assignedToUserId ?? null,
 			createdAt: now,
@@ -930,6 +927,7 @@ export async function saveIntakeFormDraft(
 export async function completeIntakeFormAndCreatePatient(
 	db: AppDB,
 	formId: string,
+	draftData: AnySection,
 ) {
 	const formResult = await db
 		.select()
@@ -938,7 +936,7 @@ export async function completeIntakeFormAndCreatePatient(
 		.limit(1)
 	if (!formResult[0]) throw new Error('Intake form not found')
 	const form = formResult[0]
-	const data = form.draftData ? (JSON.parse(form.draftData) as AnySection) : {}
+	const data = draftData
 
 	// Create the patient record
 	const patient = await createPatient(db, {
@@ -1132,7 +1130,7 @@ export async function completeIntakeFormAndCreatePatient(
 	// Mark form as completed and link to patient
 	await db
 		.update(intakeForms)
-		.set({ patientId: pid, status: 'completed', updatedAt: now })
+		.set({ patientId: pid, status: 'complete', updatedAt: now })
 		.where(eq(intakeForms.id, formId))
 
 	return { patientId: pid }

@@ -7,6 +7,8 @@ import { THEME_SCRIPT, ThemeProvider } from '../components/theme-provider'
 
 import appCss from '../styles.css?url'
 
+import { NotificationProvider } from '@/components/NotificationProvider'
+
 export const Route = createRootRoute({
 	scripts: () => [{ children: THEME_SCRIPT }],
 	head: () => ({
@@ -36,24 +38,26 @@ export const Route = createRootRoute({
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="en" suppressHydrationWarning>
-			<head>
+			<head suppressHydrationWarning>
 				<HeadContent />
 			</head>
 			<body className="bg-background text-foreground min-h-screen">
 				<ThemeProvider>
-					<Header />
-					{children}
-					<TanStackDevtools
-						config={{
-							position: 'bottom-right',
-						}}
-						plugins={[
-							{
-								name: 'Tanstack Router',
-								render: <TanStackRouterDevtoolsPanel />,
-							},
-						]}
-					/>
+					<NotificationProvider>
+						<Header />
+						{children}
+						<TanStackDevtools
+							config={{
+								position: 'bottom-right',
+							}}
+							plugins={[
+								{
+									name: 'Tanstack Router',
+									render: <TanStackRouterDevtoolsPanel />,
+								},
+							]}
+						/>
+					</NotificationProvider>
 					<Scripts />
 				</ThemeProvider>
 			</body>

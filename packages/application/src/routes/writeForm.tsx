@@ -46,7 +46,9 @@ const checkAuthAndPermission = createServerFn()
 		const role = (session?.user as { role?: string })?.role
 		if (role === 'role_parent') {
 			if (!data.formId) throw redirect({ to: '/dashboard' })
-			const form = await getIntakeForm(db, data.formId) as { assignedToUserId?: string | null } | null
+			const form = (await getIntakeForm(db, data.formId)) as {
+				assignedToUserId?: string | null
+			} | null
 			if (!form || form.assignedToUserId !== session?.user?.id) {
 				throw redirect({ to: '/dashboard' })
 			}
@@ -58,7 +60,18 @@ const loadFormFn = createServerFn({ method: 'GET' })
 	.middleware([authMiddleware])
 	.inputValidator((d: { formId: string }) => d)
 	.handler(async ({ data }) => {
-		return getIntakeForm(getDB(env.DB), data.formId)
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
+		const [d1Form, doRes] = await Promise.all([
+			getIntakeForm(getDB(env.DB), data.formId),
+			dataService.fetch(`https://internal/intake-form/get?formId=${data.formId}`),
+		])
+		// biome-ignore lint/suspicious/noExplicitAny: DO draft data is loosely typed JSON
+		const doData = doRes.ok ? await doRes.json() as { draftData: Record<string, any> | null } | null : null
+		return {
+			signatureData: d1Form?.signatureData ?? null,
+			signatureDate: d1Form?.signatureDate ?? null,
+			draftData: doData?.draftData ?? null,
+		}
 	})
 
 const saveFormFn = createServerFn({ method: 'POST' })
@@ -75,22 +88,37 @@ const saveFormFn = createServerFn({ method: 'POST' })
 	.handler(async ({ data }) => {
 		const auth = getAuth(env.DB)
 		const session = await auth.api.getSession({ headers: getRequestHeaders() })
-		return saveIntakeFormDraft(
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
+		// D1 save is critical — always runs first
+		await saveIntakeFormDraft(
 			getDB(env.DB),
 			data.formId,
-			data.draftData,
 			data.signatureData,
 			data.signatureDate,
 			session?.user?.id,
 			data.assignedToUserId,
 		)
+		// DO draft save is best-effort — data-service may be unavailable in local dev
+		await dataService.fetch(`https://internal/intake-form/save?formId=${data.formId}`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(data.draftData),
+		}).catch(() => {})
 	})
 
 const completeFormFn = createServerFn({ method: 'POST' })
 	.middleware([authMiddleware])
 	.inputValidator((d: { formId: string }) => d)
 	.handler(async ({ data }) => {
-		return completeIntakeFormAndCreatePatient(getDB(env.DB), data.formId)
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
+		const doRes = await dataService.fetch(`https://internal/intake-form/get?formId=${data.formId}`)
+		const doData = doRes.ok ? await doRes.json() as { draftData: Record<string, unknown> | null } | null : null
+		const draftData = doData?.draftData ?? {}
+		const result = await completeIntakeFormAndCreatePatient(getDB(env.DB), data.formId, draftData)
+		await dataService.fetch(`https://internal/intake-form/completed?formId=${data.formId}`, {
+			method: 'POST',
+		})
+		return result
 	})
 
 // ─── Route ───────────────────────────────────────────────────────────────────
@@ -265,7 +293,14 @@ function RouteComponent() {
 	if (!formId) return null
 
 	// key={formId} ensures FormBody remounts (and re-reads localStorage) if the formId ever changes
-	return <FormBody key={formId} formId={formId} assignedTo={assignedTo} serverData={serverData} />
+	return (
+		<FormBody
+			key={formId}
+			formId={formId}
+			assignedTo={assignedTo}
+			serverData={serverData}
+		/>
+	)
 }
 
 function FormBody({
@@ -395,8 +430,12 @@ function FormBody({
 					<div className="grid grid-cols-2 gap-4">
 						<form.Field name="patient.firstName">
 							{field => (
-								<Field label="First Name"
-									   errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
+								<Field
+									label="First Name"
+									errors={
+										field.state.meta.isTouched ? field.state.meta.errors : []
+									}
+								>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -408,7 +447,12 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.lastName">
 							{field => (
-								<Field label="Last Name" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
+								<Field
+									label="Last Name"
+									errors={
+										field.state.meta.isTouched ? field.state.meta.errors : []
+									}
+								>
 									<input
 										type="text"
 										value={field.state.value ?? ''}

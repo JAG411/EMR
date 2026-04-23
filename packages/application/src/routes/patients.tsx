@@ -12,9 +12,9 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { useState } from 'react'
-import { authMiddleware } from '../middleware/auth'
 import { Button } from '../components/ui/button'
 import { Select } from '../components/ui/select'
+import { authMiddleware } from '../middleware/auth'
 
 // ─── Server functions ─────────────────────────────────────────────────────────
 
@@ -64,7 +64,7 @@ function formatDate(value: Date | string | null | undefined) {
 type ParentUser = { id: string; name: string; email: string }
 type FormRow = {
 	id: string
-	status: 'draft' | 'completed'
+	status: 'incomplete' | 'complete' | 'archived'
 	assignedToUserId: string | null
 	createdAt: Date
 	updatedAt: Date
@@ -187,12 +187,18 @@ function PatientsPage() {
 									<td className="px-4 py-3">
 										<span
 											className={
-												form.status === 'completed'
+												form.status === 'complete'
 													? 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-													: 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+													: form.status === 'archived'
+														? 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+														: 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
 											}
 										>
-											{form.status === 'completed' ? 'Completed' : 'Draft'}
+											{form.status === 'complete'
+												? 'Complete'
+												: form.status === 'archived'
+													? 'Archived'
+													: 'Incomplete'}
 										</span>
 									</td>
 									{!isParent && (
@@ -211,7 +217,7 @@ function PatientsPage() {
 										{formatDate(form.createdAt)}
 									</td>
 									<td className="px-4 py-3 text-right">
-										{form.status === 'draft' && (
+										{form.status === 'incomplete' && (
 											<Button href={`/writeForm?formId=${form.id}`} outline>
 												Open
 											</Button>

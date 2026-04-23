@@ -540,11 +540,12 @@ export const intakeForms = sqliteTable('intake_forms', {
 	draftData: text('draft_data'),
 	signatureData: text('signature_data'),
 	signatureDate: integer('signature_date', { mode: 'timestamp' }),
-	status: text('status', { enum: ['draft', 'completed'] })
+	status: text('status', { enum: ['incomplete', 'complete', 'archived'] })
 		.notNull()
-		.default('draft'),
+		.default('incomplete'),
 	createdByUserId: text('created_by_user_id').references(() => user.id),
 	assignedToUserId: text('assigned_to_user_id').references(() => user.id),
+	lastNotifiedAt: integer('last_notified_at', { mode: 'timestamp' }),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`),

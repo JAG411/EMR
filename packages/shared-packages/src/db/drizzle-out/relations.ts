@@ -35,7 +35,9 @@ export const userRelations = relations(user, ({ many, one }) => ({
 	accounts: many(account),
 	role: one(role, { fields: [user.role], references: [role.id] }),
 	patients: many(patients),
-	assignedIntakeForms: many(intakeForms, { relationName: 'intakeFormAssignedTo' }),
+	assignedIntakeForms: many(intakeForms, {
+		relationName: 'intakeFormAssignedTo',
+	}),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({

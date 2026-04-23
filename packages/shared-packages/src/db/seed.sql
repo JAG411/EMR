@@ -42,6 +42,6 @@ UPDATE user SET role = 'role_parent' WHERE role = 'parent';
 --   parent:      sign up at /signup (email + 6-digit PIN)
 INSERT OR IGNORE INTO user (id, name, email, email_verified, role, created_at, updated_at)
 VALUES
-  ('user_admin',  'Admin User',  'admin@test.com',  1, 'role_admin',  unixepoch(), unixepoch()),
+  ('user_admin',  'Admin User',  'jamil.ag@btinternet.com',  1, 'role_admin',  unixepoch(), unixepoch()),
   ('user_staff',  'Staff User',  'staff@test.com',  1, 'role_staff',  unixepoch(), unixepoch()),
   ('user_parent', 'Parent User', 'parent@test.com', 1, 'role_parent', unixepoch(), unixepoch());

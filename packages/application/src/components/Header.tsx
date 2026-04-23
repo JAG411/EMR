@@ -2,7 +2,9 @@ import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useState } from 'react'
 import gencare_logo from '../assets/images/gencare_logo.jpg'
 import { signOut } from '../auth'
+import { NotificationBell } from './NotificationBell'
 import { ThemeToggle } from './theme-toggle'
+
 
 export default function Header() {
 	const router = useRouterState()
@@ -50,14 +52,17 @@ export default function Header() {
 				</Link>
 			)}
 			{showSignOutButton && (
-				// biome-ignore lint/a11y/useButtonType: <explanation>
-				<button
-					onClick={handleSignOut}
-					disabled={isSigningOut}
-					className="text-lg font-medium hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-				>
-					{isSigningOut ? 'Signing out...' : 'Sign Out'}
-				</button>
+				<div className="ml-auto flex items-center gap-2">
+					<NotificationBell />
+					{/* biome-ignore lint/a11y/useButtonType: sign-out button does not need an explicit type */}
+					<button
+						onClick={handleSignOut}
+						disabled={isSigningOut}
+						className="text-lg font-medium hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+					>
+						{isSigningOut ? 'Signing out...' : 'Sign Out'}
+					</button>
+				</div>
 			)}
 		</header>
 	)
