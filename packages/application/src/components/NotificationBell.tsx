@@ -46,7 +46,11 @@ export function NotificationBell() {
 						</p>
 					) : (
 						notifications.map(n => (
-							<NotificationRow key={n.id} notification={n} onRead={markAsRead} />
+							<NotificationRow
+								key={n.id}
+								notification={n}
+								onRead={markAsRead}
+							/>
 						))
 					)}
 				</div>

@@ -6,6 +6,7 @@ declare namespace Cloudflare {
 		ENVIRONMENT: "development";
 		LOG_LEVEL: "debug";
 		DB: D1Database;
+		rc_id_bucket: R2Bucket;
 	}
 }
 interface Env extends Cloudflare.Env {}

@@ -5,7 +5,6 @@ import { signOut } from '../auth'
 import { NotificationBell } from './NotificationBell'
 import { ThemeToggle } from './theme-toggle'
 
-
 export default function Header() {
 	const router = useRouterState()
 	const currentPath = router.location.pathname

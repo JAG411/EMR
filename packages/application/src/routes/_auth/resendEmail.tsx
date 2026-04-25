@@ -135,7 +135,7 @@ function ResendEmailPage() {
 
 							<p className="text-sm text-muted-foreground">
 								Click the link in the email to sign in. The link will expire in
-								15 minutes.
+								10 hours.
 							</p>
 
 							<div className="space-y-2 pt-2">

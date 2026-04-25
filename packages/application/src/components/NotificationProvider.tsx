@@ -41,16 +41,25 @@ const getWsInitFn = createServerFn()
 				},
 				body: JSON.stringify({
 					userId,
-					ip_address: headers['cf-connecting-ip'] ?? headers['x-forwarded-for'] ?? undefined,
+					ip_address:
+						headers['cf-connecting-ip'] ??
+						headers['x-forwarded-for'] ??
+						undefined,
 					user_agent: headers['user-agent'] ?? undefined,
 				}),
 			}),
-			appEnv.DATA_SERVICE.fetch(`https://internal/notifications?userId=${encodeURIComponent(userId)}`, {
-				headers: { 'X-Internal-Secret': appEnv.INTERNAL_SECRET },
-			}),
-			appEnv.DATA_SERVICE.fetch(`https://internal/notifications/unreadCount?userId=${encodeURIComponent(userId)}`, {
-				headers: { 'X-Internal-Secret': appEnv.INTERNAL_SECRET },
-			}),
+			appEnv.DATA_SERVICE.fetch(
+				`https://internal/notifications?userId=${encodeURIComponent(userId)}`,
+				{
+					headers: { 'X-Internal-Secret': appEnv.INTERNAL_SECRET },
+				},
+			),
+			appEnv.DATA_SERVICE.fetch(
+				`https://internal/notifications/unreadCount?userId=${encodeURIComponent(userId)}`,
+				{
+					headers: { 'X-Internal-Secret': appEnv.INTERNAL_SECRET },
+				},
+			),
 		])
 
 		const { ticket } = (await ticketRes.json()) as { ticket: string }
@@ -93,13 +102,18 @@ const NotificationContext = createContext<{
 
 export function useNotifications() {
 	const ctx = useContext(NotificationContext)
-	if (!ctx) throw new Error('useNotifications must be used inside NotificationProvider')
+	if (!ctx)
+		throw new Error('useNotifications must be used inside NotificationProvider')
 	return ctx
 }
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
-export function NotificationProvider({ children }: { children: React.ReactNode }) {
+export function NotificationProvider({
+	children,
+}: {
+	children: React.ReactNode
+}) {
 	const [notifications, setNotifications] = useState<Notification[]>([])
 	const [unreadCount, setUnreadCount] = useState(0)
 	const wsRef = useRef<WebSocket | null>(null)
@@ -144,7 +158,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 	}
 
 	return (
-		<NotificationContext.Provider value={{ notifications, unreadCount, markAsRead }}>
+		<NotificationContext.Provider
+			value={{ notifications, unreadCount, markAsRead }}
+		>
 			{children}
 		</NotificationContext.Provider>
 	)

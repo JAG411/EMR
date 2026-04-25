@@ -26,6 +26,7 @@ import { Route as StaffParentNewRouteImport } from './routes/staff.parent.new'
 import { Route as StaffIntakeNewRouteImport } from './routes/staff.intake.new'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AdminStaffNewRouteImport } from './routes/admin.staff.new'
+import { Route as ApiR2_bucketRelease_contact_idSplatRouteImport } from './routes/api/r2_bucket/release_contact_id.$'
 
 const WriteFormRoute = WriteFormRouteImport.update({
   id: '/writeForm',
@@ -112,6 +113,12 @@ const AdminStaffNewRoute = AdminStaffNewRouteImport.update({
   path: '/admin/staff/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiR2_bucketRelease_contact_idSplatRoute =
+  ApiR2_bucketRelease_contact_idSplatRouteImport.update({
+    id: '/api/r2_bucket/release_contact_id/$',
+    path: '/api/r2_bucket/release_contact_id/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/staff/intake/new': typeof StaffIntakeNewRoute
   '/staff/parent/new': typeof StaffParentNewRoute
+  '/api/r2_bucket/release_contact_id/$': typeof ApiR2_bucketRelease_contact_idSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -150,6 +158,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/staff/intake/new': typeof StaffIntakeNewRoute
   '/staff/parent/new': typeof StaffParentNewRoute
+  '/api/r2_bucket/release_contact_id/$': typeof ApiR2_bucketRelease_contact_idSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -170,6 +179,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/staff/intake/new': typeof StaffIntakeNewRoute
   '/staff/parent/new': typeof StaffParentNewRoute
+  '/api/r2_bucket/release_contact_id/$': typeof ApiR2_bucketRelease_contact_idSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/staff/intake/new'
     | '/staff/parent/new'
+    | '/api/r2_bucket/release_contact_id/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/staff/intake/new'
     | '/staff/parent/new'
+    | '/api/r2_bucket/release_contact_id/$'
   id:
     | '__root__'
     | '/'
@@ -229,6 +241,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/staff/intake/new'
     | '/staff/parent/new'
+    | '/api/r2_bucket/release_contact_id/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -249,6 +262,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   StaffIntakeNewRoute: typeof StaffIntakeNewRoute
   StaffParentNewRoute: typeof StaffParentNewRoute
+  ApiR2_bucketRelease_contact_idSplatRoute: typeof ApiR2_bucketRelease_contact_idSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -372,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStaffNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/r2_bucket/release_contact_id/$': {
+      id: '/api/r2_bucket/release_contact_id/$'
+      path: '/api/r2_bucket/release_contact_id/$'
+      fullPath: '/api/r2_bucket/release_contact_id/$'
+      preLoaderRoute: typeof ApiR2_bucketRelease_contact_idSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -393,6 +414,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   StaffIntakeNewRoute: StaffIntakeNewRoute,
   StaffParentNewRoute: StaffParentNewRoute,
+  ApiR2_bucketRelease_contact_idSplatRoute:
+    ApiR2_bucketRelease_contact_idSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

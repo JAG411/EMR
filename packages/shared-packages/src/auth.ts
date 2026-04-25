@@ -122,6 +122,8 @@ export function createAuth(d1: D1Database) {
 					}
 				},
 				disableSignUp: true,
+				// expiresIn: 60 * 60 * 10, // 10 hours
+				expiresIn: 60 * 5, // 5 minutes (testing)
 			}),
 		],
 	})

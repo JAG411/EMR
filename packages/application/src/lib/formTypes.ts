@@ -84,6 +84,7 @@ export interface ReleaseContactEntry {
 	phone?: string | null
 	secondaryPhone?: string | null
 	idOnFile?: boolean
+	idFileKey?: string | null
 }
 
 export interface AllergyEntry {

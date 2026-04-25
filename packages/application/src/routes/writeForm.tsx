@@ -60,13 +60,20 @@ const loadFormFn = createServerFn({ method: 'GET' })
 	.middleware([authMiddleware])
 	.inputValidator((d: { formId: string }) => d)
 	.handler(async ({ data }) => {
-		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher })
+			.DATA_SERVICE
 		const [d1Form, doRes] = await Promise.all([
 			getIntakeForm(getDB(env.DB), data.formId),
-			dataService.fetch(`https://internal/intake-form/get?formId=${data.formId}`),
+			dataService.fetch(
+				`https://internal/intake-form/get?formId=${data.formId}`,
+			),
 		])
-		// biome-ignore lint/suspicious/noExplicitAny: DO draft data is loosely typed JSON
-		const doData = doRes.ok ? await doRes.json() as { draftData: Record<string, any> | null } | null : null
+		const doData = doRes.ok
+		? ((await doRes.json()) as {
+			// biome-ignore lint/suspicious/noExplicitAny: DO draft data is loosely typed JSON
+			draftData: Record<string, any> | null
+				} | null)
+			: null
 		return {
 			signatureData: d1Form?.signatureData ?? null,
 			signatureDate: d1Form?.signatureDate ?? null,
@@ -88,7 +95,8 @@ const saveFormFn = createServerFn({ method: 'POST' })
 	.handler(async ({ data }) => {
 		const auth = getAuth(env.DB)
 		const session = await auth.api.getSession({ headers: getRequestHeaders() })
-		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher })
+			.DATA_SERVICE
 		// D1 save is critical — always runs first
 		await saveIntakeFormDraft(
 			getDB(env.DB),
@@ -99,25 +107,41 @@ const saveFormFn = createServerFn({ method: 'POST' })
 			data.assignedToUserId,
 		)
 		// DO draft save is best-effort — data-service may be unavailable in local dev
-		await dataService.fetch(`https://internal/intake-form/save?formId=${data.formId}`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(data.draftData),
-		}).catch(() => {})
+		await dataService
+			.fetch(`https://internal/intake-form/save?formId=${data.formId}`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(data.draftData),
+			})
+			.catch(() => {})
 	})
 
 const completeFormFn = createServerFn({ method: 'POST' })
 	.middleware([authMiddleware])
 	.inputValidator((d: { formId: string }) => d)
 	.handler(async ({ data }) => {
-		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
-		const doRes = await dataService.fetch(`https://internal/intake-form/get?formId=${data.formId}`)
-		const doData = doRes.ok ? await doRes.json() as { draftData: Record<string, unknown> | null } | null : null
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher })
+			.DATA_SERVICE
+		const doRes = await dataService.fetch(
+			`https://internal/intake-form/get?formId=${data.formId}`,
+		)
+		const doData = doRes.ok
+			? ((await doRes.json()) as {
+					draftData: Record<string, unknown> | null
+				} | null)
+			: null
 		const draftData = doData?.draftData ?? {}
-		const result = await completeIntakeFormAndCreatePatient(getDB(env.DB), data.formId, draftData)
-		await dataService.fetch(`https://internal/intake-form/completed?formId=${data.formId}`, {
-			method: 'POST',
-		})
+		const result = await completeIntakeFormAndCreatePatient(
+			getDB(env.DB),
+			data.formId,
+			draftData,
+		)
+		await dataService.fetch(
+			`https://internal/intake-form/completed?formId=${data.formId}`,
+			{
+				method: 'POST',
+			},
+		)
 		return result
 	})
 
@@ -269,6 +293,86 @@ function GroupHeading({ children }: { children: React.ReactNode }) {
 		<h3 className="text-base font-semibold text-zinc-700 dark:text-zinc-200 mt-6 mb-1 border-b border-zinc-200 dark:border-zinc-700 pb-1">
 			{children}
 		</h3>
+	)
+}
+
+function ContactIdUpload({
+	value,
+	onChange,
+}: {
+	value: string | null | undefined
+	onChange: (key: string | null) => void
+}) {
+	const [uploading, setUploading] = useState(false)
+	const inputRef = useRef<HTMLInputElement>(null)
+
+	async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+		const file = e.target.files?.[0]
+		if (!file) return
+		setUploading(true)
+		try {
+			const fd = new FormData()
+			fd.append('file', file)
+			const result = await fetch('/api/r2_bucket/release_contact_id/upload', {
+				method: 'POST',
+				body: fd,
+			})
+			if (!result.ok) {
+				toast.error(await result.text())
+				return
+			}
+			const { key } = (await result.json()) as { key: string }
+			onChange(key)
+		} catch {
+			toast.error('Upload failed')
+		} finally {
+			setUploading(false)
+			if (inputRef.current) inputRef.current.value = ''
+		}
+	}
+
+	return (
+		<div className="flex items-center gap-3 text-sm">
+			<input
+				ref={inputRef}
+				type="file"
+				accept=".pdf,.png,.jpg,.jpeg"
+				className="hidden"
+				onChange={handleFileChange}
+			/>
+			{value ? (
+				<>
+					<span className="text-green-600 dark:text-green-400 font-medium">
+						ID on file ✓
+					</span>
+					<a
+						href={`/api/r2_bucket/release_contact_id/file?key=${encodeURIComponent(value)}`}
+						target="_blank"
+						rel="noreferrer"
+						className="text-xs text-blue-600 hover:text-blue-700"
+					>
+						View
+					</a>
+					<button
+						type="button"
+						onClick={() => onChange(null)}
+						className="text-xs text-red-500 hover:text-red-600"
+					>
+						Remove
+					</button>
+				</>
+			) : uploading ? (
+				<span className="text-zinc-500">Uploading...</span>
+			) : (
+				<button
+					type="button"
+					onClick={() => inputRef.current?.click()}
+					className="text-xs border border-zinc-300 dark:border-zinc-600 rounded px-2 py-1 hover:bg-zinc-50 dark:hover:bg-zinc-700"
+				>
+					Upload ID
+				</button>
+			)}
+		</div>
 	)
 }
 
@@ -464,7 +568,12 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.middleInitial">
 							{field => (
-								<Field label="Middle Initial">
+								<Field
+									label="Middle Initial"
+									errors={
+										field.state.meta.isTouched ? field.state.meta.errors : []
+									}
+								>
 									<input
 										type="text"
 										maxLength={1}
@@ -477,7 +586,12 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.suffix">
 							{field => (
-								<Field label="Suffix">
+								<Field
+									label="Suffix"
+									errors={
+										field.state.meta.isTouched ? field.state.meta.errors : []
+									}
+								>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -489,9 +603,10 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.dateOfBirth">
 							{field => (
-								<Field label="Date of Birth">
+								<Field label="Date of Birth" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="date"
+										placeholder="MM/DD/YYYY"
 										value={field.state.value ?? ''}
 										onChange={e => field.handleChange(e.target.value)}
 										className={inputClass}
@@ -501,7 +616,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.gender">
 							{field => (
-								<Field label="Gender">
+								<Field label="Gender" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<select
 										value={field.state.value ?? ''}
 										onChange={e => field.handleChange(e.target.value)}
@@ -516,9 +631,10 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.startOfCare">
 							{field => (
-								<Field label="Start of Care">
+								<Field label="Start of Care" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="date"
+										placeholder="MM/DD/YYYY"
 										value={field.state.value ?? ''}
 										onChange={e => field.handleChange(e.target.value)}
 										className={inputClass}
@@ -532,7 +648,7 @@ function FormBody({
 						<div className="col-span-2">
 							<form.Field name="patient.address">
 								{field => (
-									<Field label="Street Address">
+									<Field label="Street Address" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 										<input
 											type="text"
 											value={field.state.value ?? ''}
@@ -545,7 +661,7 @@ function FormBody({
 						</div>
 						<form.Field name="patient.aptUnit">
 							{field => (
-								<Field label="Apt / Unit">
+								<Field label="Apt / Unit" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -557,7 +673,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.city">
 							{field => (
-								<Field label="City">
+								<Field label="City" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -569,7 +685,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="patient.zipCode">
 							{field => (
-								<Field label="ZIP Code">
+								<Field label="ZIP Code" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -606,9 +722,10 @@ function FormBody({
 					<div className="grid grid-cols-2 gap-4">
 						<form.Field name="medicalHistory.lastPcpVisit">
 							{field => (
-								<Field label="Last PCP Visit">
+								<Field label="Last PCP Visit" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="date"
+										placeholder="MM/DD/YYYY"
 										value={field.state.value ?? ''}
 										onChange={e => field.handleChange(e.target.value)}
 										className={inputClass}
@@ -618,7 +735,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="medicalHistory.birthTermType">
 							{field => (
-								<Field label="Birth Term">
+								<Field label="Birth Term" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<select
 										value={field.state.value ?? ''}
 										onChange={e =>
@@ -637,7 +754,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="medicalHistory.birthWeeks">
 							{field => (
-								<Field label="Weeks at Birth">
+								<Field label="Weeks at Birth" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -649,7 +766,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="medicalHistory.birthWeight">
 							{field => (
-								<Field label="Birth Weight">
+								<Field label="Birth Weight" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -661,7 +778,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="medicalHistory.birthHospital">
 							{field => (
-								<Field label="Birth Hospital">
+								<Field label="Birth Hospital" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 									<input
 										type="text"
 										value={field.state.value ?? ''}
@@ -674,7 +791,7 @@ function FormBody({
 					</div>
 					<form.Field name="medicalHistory.pastMedicalHistory">
 						{field => (
-							<Field label="Past Medical History">
+							<Field label="Past Medical History" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 								<textarea
 									rows={3}
 									value={field.state.value ?? ''}
@@ -686,7 +803,7 @@ function FormBody({
 					</form.Field>
 					<form.Field name="medicalHistory.birthProblems">
 						{field => (
-							<Field label="Birth Problems">
+							<Field label="Birth Problems" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 								<textarea
 									rows={2}
 									value={field.state.value ?? ''}
@@ -720,7 +837,7 @@ function FormBody({
 								<div className="flex flex-wrap gap-4">
 									<form.Field name="medicalHistory.bloodTransfusionWhen">
 										{field => (
-											<Field label="Blood Transfusion — When">
+											<Field label="Blood Transfusion — When" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 												<input
 													type="text"
 													value={field.state.value ?? ''}
@@ -733,7 +850,7 @@ function FormBody({
 									</form.Field>
 									<form.Field name="medicalHistory.bloodTransfusionWhere">
 										{field => (
-											<Field label="Blood Transfusion — Where">
+											<Field label="Blood Transfusion — Where" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 												<input
 													type="text"
 													value={field.state.value ?? ''}
@@ -773,7 +890,7 @@ function FormBody({
 					</div>
 					<form.Field name="immunizations.other">
 						{field => (
-							<Field label="Other Immunizations">
+							<Field label="Other Immunizations" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 								<input
 									type="text"
 									value={field.state.value ?? ''}
@@ -840,7 +957,7 @@ function FormBody({
 												)} */}
 											<form.Field name="feeding.frequency">
 												{field => (
-													<Field label="Frequency">
+													<Field label="Frequency" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 														<input
 															type="text"
 															value={field.state.value ?? ''}
@@ -853,7 +970,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name="feeding.route">
 												{field => (
-													<Field label="Route">
+													<Field label="Route" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 														<input
 															type="text"
 															value={field.state.value ?? ''}
@@ -867,7 +984,7 @@ function FormBody({
 											{feedingType === 'breastfed' && (
 												<form.Field name="feeding.breastfedDuration">
 													{field => (
-														<Field label="Breastfed Duration">
+														<Field label="Breastfed Duration" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 															<input
 																type="text"
 																value={field.state.value ?? ''}
@@ -886,7 +1003,7 @@ function FormBody({
 									{feedingType === 'other' && (
 										<form.Field name="feeding.feedingOther">
 											{field => (
-												<Field label="Other Feeding Notes">
+												<Field label="Other Feeding Notes" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 													<textarea
 														rows={2}
 														value={field.state.value ?? ''}
@@ -903,7 +1020,7 @@ function FormBody({
 					</form.Subscribe>
 					<form.Field name="feeding.sleepPatterns">
 						{field => (
-							<Field label="Sleep Patterns">
+							<Field label="Sleep Patterns" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 								<textarea
 									rows={2}
 									value={field.state.value ?? ''}
@@ -938,7 +1055,7 @@ function FormBody({
 										<div className="grid grid-cols-2 gap-3">
 											<form.Field name={`medications[${i}].medicationName`}>
 												{f => (
-													<Field label="Name *">
+													<Field label="Name *" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -950,7 +1067,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`medications[${i}].dosage`}>
 												{f => (
-													<Field label="Dosage">
+													<Field label="Dosage" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -962,7 +1079,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`medications[${i}].frequency`}>
 												{f => (
-													<Field label="Frequency">
+													<Field label="Frequency" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -974,7 +1091,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`medications[${i}].prescribedBy`}>
 												{f => (
-													<Field label="Prescribed By">
+													<Field label="Prescribed By" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1014,7 +1131,7 @@ function FormBody({
 										<form.Field name={`householdMembers[${i}].name`}>
 											{f => (
 												<div className="flex-1">
-													<Field label="Name">
+													<Field label="Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1028,7 +1145,7 @@ function FormBody({
 										<form.Field name={`householdMembers[${i}].relationship`}>
 											{f => (
 												<div className="flex-1">
-													<Field label="Relationship">
+													<Field label="Relationship" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1107,7 +1224,7 @@ function FormBody({
 										<div className="grid grid-cols-2 gap-3">
 											<form.Field name={`guardians[${i}].firstName`}>
 												{f => (
-													<Field label="First Name *">
+													<Field label="First Name *" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1119,7 +1236,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`guardians[${i}].lastName`}>
 												{f => (
-													<Field label="Last Name">
+													<Field label="Last Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1131,7 +1248,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`guardians[${i}].relationship`}>
 												{f => (
-													<Field label="Relationship">
+													<Field label="Relationship" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1143,7 +1260,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`guardians[${i}].phone`}>
 												{f => (
-													<Field label="Phone">
+													<Field label="Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="tel"
 															value={f.state.value ?? ''}
@@ -1155,7 +1272,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`guardians[${i}].secondaryPhone`}>
 												{f => (
-													<Field label="Secondary Phone">
+													<Field label="Secondary Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="tel"
 															value={f.state.value ?? ''}
@@ -1167,7 +1284,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`guardians[${i}].email`}>
 												{f => (
-													<Field label="Email">
+													<Field label="Email" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="email"
 															value={f.state.value ?? ''}
@@ -1179,7 +1296,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`guardians[${i}].primaryLanguage`}>
 												{f => (
-													<Field label="Primary Language">
+													<Field label="Primary Language" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1232,7 +1349,7 @@ function FormBody({
 										<div className="grid grid-cols-2 gap-3">
 											<form.Field name={`releaseContacts[${i}].firstName`}>
 												{f => (
-													<Field label="First Name *">
+													<Field label="First Name *" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1244,7 +1361,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`releaseContacts[${i}].lastName`}>
 												{f => (
-													<Field label="Last Name">
+													<Field label="Last Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1256,7 +1373,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`releaseContacts[${i}].relationship`}>
 												{f => (
-													<Field label="Relationship">
+													<Field label="Relationship" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1268,7 +1385,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`releaseContacts[${i}].phone`}>
 												{f => (
-													<Field label="Phone">
+													<Field label="Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="tel"
 															value={f.state.value ?? ''}
@@ -1280,7 +1397,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`releaseContacts[${i}].secondaryPhone`}>
 												{f => (
-													<Field label="Secondary Phone">
+													<Field label="Secondary Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="tel"
 															value={f.state.value ?? ''}
@@ -1291,17 +1408,18 @@ function FormBody({
 												)}
 											</form.Field>
 										</div>
-										<form.Field name={`releaseContacts[${i}].idOnFile`}>
+										<form.Field name={`releaseContacts[${i}].idFileKey`}>
 											{f => (
-												<label className="flex items-center gap-2 text-sm">
-													<input
-														type="checkbox"
-														checked={f.state.value ?? false}
-														onChange={e => f.handleChange(e.target.checked)}
-														className={checkboxClass}
-													/>
-													ID on file
-												</label>
+												<ContactIdUpload
+													value={f.state.value}
+													onChange={key => {
+														f.handleChange(key)
+														form.setFieldValue(
+															`releaseContacts[${i}].idOnFile`,
+															!!key,
+														)
+													}}
+												/>
 											)}
 										</form.Field>
 									</div>
@@ -1322,7 +1440,7 @@ function FormBody({
 					<div className="grid grid-cols-3 gap-4">
 						<form.Field name="homeCare.providerName">
 							{f => (
-								<Field label="Provider Name">
+								<Field label="Provider Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -1334,7 +1452,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="homeCare.phone">
 							{f => (
-								<Field label="Phone">
+								<Field label="Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="tel"
 										value={f.state.value ?? ''}
@@ -1346,7 +1464,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="homeCare.fax">
 							{f => (
-								<Field label="Fax">
+								<Field label="Fax" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -1361,7 +1479,7 @@ function FormBody({
 					<div className="grid grid-cols-3 gap-4">
 						<form.Field name="dme.providerName">
 							{f => (
-								<Field label="Provider Name">
+								<Field label="Provider Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -1373,7 +1491,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="dme.phone">
 							{f => (
-								<Field label="Phone">
+								<Field label="Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="tel"
 										value={f.state.value ?? ''}
@@ -1385,7 +1503,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="dme.fax">
 							{f => (
-								<Field label="Fax">
+								<Field label="Fax" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -1400,7 +1518,7 @@ function FormBody({
 					<div className="grid grid-cols-3 gap-4">
 						<form.Field name="pharmacy.pharmacyName">
 							{f => (
-								<Field label="Pharmacy Name">
+								<Field label="Pharmacy Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -1412,7 +1530,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="pharmacy.phone">
 							{f => (
-								<Field label="Phone">
+								<Field label="Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="tel"
 										value={f.state.value ?? ''}
@@ -1424,7 +1542,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="pharmacy.fax">
 							{f => (
-								<Field label="Fax">
+								<Field label="Fax" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -1438,7 +1556,7 @@ function FormBody({
 					<SectionHeading>Social Services</SectionHeading>
 					<form.Field name="socialServices.providerName">
 						{f => (
-							<Field label="Provider Name">
+							<Field label="Provider Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 								<input
 									type="text"
 									value={f.state.value ?? ''}
@@ -1496,7 +1614,7 @@ function FormBody({
 										<div className="grid grid-cols-2 gap-3">
 											<form.Field name={`physicians[${i}].firstName`}>
 												{f => (
-													<Field label="First Name">
+													<Field label="First Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1508,7 +1626,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].middleInitial`}>
 												{f => (
-													<Field label="Middle Initial">
+													<Field label="Middle Initial" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1521,7 +1639,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].lastName`}>
 												{f => (
-													<Field label="Last Name">
+													<Field label="Last Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1533,7 +1651,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].specialty`}>
 												{f => (
-													<Field label="Specialty">
+													<Field label="Specialty" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1545,7 +1663,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].practiceGroup`}>
 												{f => (
-													<Field label="Practice Group">
+													<Field label="Practice Group" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1557,7 +1675,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].npi`}>
 												{f => (
-													<Field label="NPI">
+													<Field label="NPI" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1569,7 +1687,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].phone`}>
 												{f => (
-													<Field label="Phone">
+													<Field label="Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="tel"
 															value={f.state.value ?? ''}
@@ -1581,7 +1699,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].fax`}>
 												{f => (
-													<Field label="Fax">
+													<Field label="Fax" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="tel"
 															value={f.state.value ?? ''}
@@ -1593,7 +1711,7 @@ function FormBody({
 											</form.Field>
 											<form.Field name={`physicians[${i}].address`}>
 												{f => (
-													<Field label="Address">
+													<Field label="Address" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1629,7 +1747,7 @@ function FormBody({
 					<div className="grid grid-cols-2 gap-4">
 						<form.Field name="hospitalInfo.hospitalOfChoice">
 							{f => (
-								<Field label="Hospital of Choice">
+								<Field label="Hospital of Choice" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -1668,7 +1786,7 @@ function FormBody({
 										<form.Field name={`diagnoses[${i}].diagnosisCode`}>
 											{f => (
 												<div className="w-32">
-													<Field label="ICD Code">
+													<Field label="ICD Code" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1682,7 +1800,7 @@ function FormBody({
 										<form.Field name={`diagnoses[${i}].description`}>
 											{f => (
 												<div className="flex-1">
-													<Field label="Description">
+													<Field label="Description" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1729,7 +1847,7 @@ function FormBody({
 										<form.Field name={`surgeries[${i}].surgeryName`}>
 											{f => (
 												<div className="flex-1">
-													<Field label="Surgery Name">
+													<Field label="Surgery Name" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1777,7 +1895,7 @@ function FormBody({
 										<form.Field name={`allergies[${i}].allergen`}>
 											{f => (
 												<div className="flex-1">
-													<Field label="Allergen">
+													<Field label="Allergen" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1791,7 +1909,7 @@ function FormBody({
 										<form.Field name={`allergies[${i}].reaction`}>
 											{f => (
 												<div className="flex-1">
-													<Field label="Reaction">
+													<Field label="Reaction" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1848,7 +1966,7 @@ function FormBody({
 												name={`therapyEvaluations[${i}].evaluationDescription`}
 											>
 												{f => (
-													<Field label="Description">
+													<Field label="Description" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1862,7 +1980,7 @@ function FormBody({
 												name={`therapyEvaluations[${i}].locationName`}
 											>
 												{f => (
-													<Field label="Location">
+													<Field label="Location" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="text"
 															value={f.state.value ?? ''}
@@ -1876,9 +1994,10 @@ function FormBody({
 												name={`therapyEvaluations[${i}].evaluationDate`}
 											>
 												{f => (
-													<Field label="Date">
+													<Field label="Date" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 														<input
 															type="date"
+															placeholder="MM/DD/YYYY"
 															value={f.state.value ?? ''}
 															onChange={e => f.handleChange(e.target.value)}
 															className={inputClass}
@@ -1941,7 +2060,7 @@ function FormBody({
 									<div className="grid grid-cols-2 gap-4">
 										<form.Field name="patient.ssn">
 											{field => (
-												<Field label="SSN">
+												<Field label="SSN" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 													<input
 														type="text"
 														value={field.state.value ?? ''}
@@ -1953,7 +2072,7 @@ function FormBody({
 										</form.Field>
 										<form.Field name="patient.medicaidNumber">
 											{field => (
-												<Field label="Medicaid Number">
+												<Field label="Medicaid Number" errors={field.state.meta.isTouched ? field.state.meta.errors : []}>
 													<input
 														type="text"
 														value={field.state.value ?? ''}
@@ -1971,7 +2090,7 @@ function FormBody({
 								<div className="grid grid-cols-2 gap-4 mt-2">
 									<form.Field name="insurance.primaryProviderName">
 										{f => (
-											<Field label="Primary Provider">
+											<Field label="Primary Provider" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 												{primaryType === 'medicaid' ? (
 													<input
 														type="text"
@@ -1993,7 +2112,7 @@ function FormBody({
 									</form.Field>
 									<form.Field name="insurance.secondaryProviderName">
 										{f => (
-											<Field label="Secondary Provider">
+											<Field label="Secondary Provider" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 												<input
 													type="text"
 													value={f.state.value ?? ''}
@@ -2009,7 +2128,7 @@ function FormBody({
 					</form.Subscribe>
 					<form.Field name="insurance.insuranceNotes">
 						{f => (
-							<Field label="Notes">
+							<Field label="Notes" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 								<textarea
 									rows={2}
 									value={f.state.value ?? ''}
@@ -2024,9 +2143,10 @@ function FormBody({
 					<div className="grid grid-cols-2 gap-4">
 						<form.Field name="referral.dateOfReferral">
 							{f => (
-								<Field label="Date of Referral">
+								<Field label="Date of Referral" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="date"
+										placeholder="MM/DD/YYYY"
 										value={f.state.value ?? ''}
 										onChange={e => f.handleChange(e.target.value)}
 										className={inputClass}
@@ -2036,7 +2156,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="referral.status">
 							{f => (
-								<Field label="Status">
+								<Field label="Status" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -2048,7 +2168,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="referral.personCallingReferral">
 							{f => (
-								<Field label="Person Calling Referral">
+								<Field label="Person Calling Referral" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -2060,7 +2180,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="referral.referralPhone">
 							{f => (
-								<Field label="Referral Phone">
+								<Field label="Referral Phone" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="tel"
 										value={f.state.value ?? ''}
@@ -2072,7 +2192,7 @@ function FormBody({
 						</form.Field>
 						<form.Field name="referral.referralSource">
 							{f => (
-								<Field label="Referral Source">
+								<Field label="Referral Source" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="text"
 										value={f.state.value ?? ''}
@@ -2084,9 +2204,10 @@ function FormBody({
 						</form.Field>
 						<form.Field name="referral.initialTourAndIntakeDate">
 							{f => (
-								<Field label="Initial Tour & Intake Date">
+								<Field label="Initial Tour & Intake Date" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 									<input
 										type="date"
+										placeholder="MM/DD/YYYY"
 										value={f.state.value ?? ''}
 										onChange={e => f.handleChange(e.target.value)}
 										className={inputClass}
@@ -2125,7 +2246,7 @@ function FormBody({
 					</div>
 					<form.Field name="referral.notes">
 						{f => (
-							<Field label="Notes">
+							<Field label="Notes" errors={f.state.meta.isTouched ? f.state.meta.errors : []}>
 								<textarea
 									rows={3}
 									value={f.state.value ?? ''}

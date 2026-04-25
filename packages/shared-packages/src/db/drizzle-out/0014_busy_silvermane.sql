@@ -1,0 +1,1 @@
+ALTER TABLE `release_contacts` ADD `id_file_key` text;

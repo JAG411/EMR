@@ -9,7 +9,9 @@ import * as schema from './db/drizzle-out/schema'
 // so this file can be bundled by Wrangler without pulling in @tanstack/start-server-core.
 let cachedWorkerAuth: ReturnType<typeof createWorkerAuth> | null = null
 
-export function getWorkerAuth(D1: D1Database): ReturnType<typeof createWorkerAuth> {
+export function getWorkerAuth(
+	D1: D1Database,
+): ReturnType<typeof createWorkerAuth> {
 	if (!cachedWorkerAuth) {
 		cachedWorkerAuth = createWorkerAuth(D1)
 	}

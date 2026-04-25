@@ -1,7 +1,10 @@
 import { env } from 'cloudflare:workers'
 import { getAuth } from '@start-concepts/shared-packages/auth'
 import { getDB } from '@start-concepts/shared-packages/database'
-import { listParentUsers, saveIntakeFormDraft } from '@start-concepts/shared-packages/db/patients'
+import {
+	listParentUsers,
+	saveIntakeFormDraft,
+} from '@start-concepts/shared-packages/db/patients'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
@@ -60,12 +63,16 @@ const createFormFn = createServerFn({ method: 'POST' })
 			session?.user?.id ?? null,
 			data.assignedToUserId,
 		)
-		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher }).DATA_SERVICE
-		await dataService.fetch(`https://internal/intake-form/created?formId=${data.formId}`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ formId: data.formId }),
-		})
+		const dataService = (env as typeof env & { DATA_SERVICE: Fetcher })
+			.DATA_SERVICE
+		await dataService.fetch(
+			`https://internal/intake-form/created?formId=${data.formId}`,
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ formId: data.formId }),
+			},
+		)
 	})
 
 type ParentUser = Awaited<ReturnType<typeof listParentUsers>>[number]

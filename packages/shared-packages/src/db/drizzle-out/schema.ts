@@ -312,6 +312,7 @@ export const releaseContacts = sqliteTable('release_contacts', {
 	phone: text('phone'),
 	secondaryPhone: text('secondary_phone'),
 	idOnFile: integer('id_on_file', { mode: 'boolean' }).default(false),
+	idFileKey: text('id_file_key'),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`),
@@ -577,3 +578,7 @@ export type SocialServicesProvider = typeof socialServicesProviders.$inferSelect
 export type PatientInsurance = typeof patientInsurance.$inferSelect
 export type Referral = typeof referrals.$inferSelect
 export type IntakeForm = typeof intakeForms.$inferSelect
+
+
+// Intake tour packet forms ──────────────────────────────────────────────────────
+

@@ -5,28 +5,32 @@ import {
 	readForm,
 	writeForm,
 } from '@start-concepts/shared-packages/permissions/forms'
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { Button } from '../components/ui/button'
+import { authMiddleware } from '../middleware/auth'
 
-const Server = createServerFn().handler(async () => {
-	const auth = getAuth(env.DB)
-	const session = await auth.api.getSession({ headers: getRequestHeaders() })
-	if (!session) throw redirect({ to: '/login' })
-	const db = getDB(env.DB)
-	const canReadForms = await readForm(db, session.user as { role: string })
-	const canWriteForms = await writeForm(db, session.user as { role: string })
-	return {
-		role: (session.user as { role?: string }).role ?? null,
-		canReadForms,
-		canWriteForms,
-	}
+const Server = createServerFn()
+	.middleware([authMiddleware])
+	.handler(async () => {
+		const auth = getAuth(env.DB)
+		const session = await auth.api.getSession({ headers: getRequestHeaders() })
+		const db = getDB(env.DB)
+		const canReadForms = await readForm(db, session?.user as { role: string })
+		const canWriteForms = await writeForm(db, session?.user as { role: string })
+		return {
+			role: (session?.user as { role?: string })?.role ?? null,
+			canReadForms,
+			canWriteForms,
+		}
 })
 
 export const Route = createFileRoute('/dashboard')({
 	component: RouteComponent,
 	loader: async () => Server(),
+	staleTime: 0,
+	gcTime: 0,
 })
 
 function RouteComponent() {

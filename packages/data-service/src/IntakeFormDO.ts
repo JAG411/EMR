@@ -36,14 +36,14 @@ export class IntakeFormDO extends DurableObject<Env> {
 				formId,
 			)
 			// await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 60 * 24) // Set an alarm for 24 hours later
-            await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 5) // Set an alarm for 5 minutes later (testing)
+			await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 5) // Set an alarm for 5 minutes later (testing)
 			return new Response('OK')
 		}
 
 		if (url.pathname === '/intake-form/completed') {
 			await this.ctx.storage.deleteAlarm() // Clear the alarm since the form is completed
 			// this.ctx.storage.sql.exec('DELETE FROM intake_form') // Clear any stored form data
-            await this.ctx.storage.deleteAll() // Clear all stored data (including formId)
+			await this.ctx.storage.deleteAll() // Clear all stored data (including formId)
 			return new Response('OK')
 		}
 
@@ -108,7 +108,9 @@ export class IntakeFormDO extends DurableObject<Env> {
 		const formId = await this.ctx.storage.get<string>('formId')
 		if (!formId) return
 
-        console.log(`Alarm triggered for formId ${formId} — checking if it's stale...`)
+		console.log(
+			`Alarm triggered for formId ${formId} — checking if it's stale...`,
+		)
 
 		const result = await this.env.DB.prepare(`
             SELECT
@@ -180,7 +182,7 @@ export class IntakeFormDO extends DurableObject<Env> {
 
 		// Reschedule for another 24h so this repeats daily until completed
 		// await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 60 * 24)
-        await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 5) // Reschedule for another 5 minutes (testing)
+		await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 5) // Reschedule for another 5 minutes (testing)
 	}
 }
 

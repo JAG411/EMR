@@ -47,6 +47,8 @@ const assignFormFn = createServerFn({ method: 'POST' })
 export const Route = createFileRoute('/patients')({
 	component: PatientsPage,
 	loader: async () => loadPageFn(),
+	staleTime: 0,
+	gcTime: 0,
 })
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -134,7 +136,7 @@ function PatientsPage() {
 							: 'All intake forms — draft and completed.'}
 					</p>
 				</div>
-				{!isParent && <Button href="/writeForm">New Intake</Button>}
+				{!isParent && <Button href="/staff/intake/new">New Intake</Button>}
 			</div>
 
 			{forms.length === 0 ? (
@@ -146,7 +148,7 @@ function PatientsPage() {
 					</p>
 					{!isParent && (
 						<div className="mt-4">
-							<Button href="/writeForm">Create first intake</Button>
+							<Button href="/staff/intake/new">Create first intake</Button>
 						</div>
 					)}
 				</div>

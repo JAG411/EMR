@@ -28,13 +28,13 @@ export default {
 			return env.IntakeFormDO.get(id)
 		}
 
-        const authenticateUser = async (): Promise<string | Response> => {
-            const userId = await getUserIdFromRequest(request, env)
-            if (!userId) {
-                return new Response('Unauthorized', { status: 401 })
-            }
-            return userId
-        }
+		const authenticateUser = async (): Promise<string | Response> => {
+			const userId = await getUserIdFromRequest(request, env)
+			if (!userId) {
+				return new Response('Unauthorized', { status: 401 })
+			}
+			return userId
+		}
 
 		if (request.headers.get('Upgrade') === 'websocket') {
 			const stub = env.NotificationService.get(
@@ -61,10 +61,10 @@ export default {
 
 		if (url.pathname === '/notify' && request.method === 'POST') {
 			const internalSecret = request.headers.get('X-Internal-Secret')
-            if (internalSecret !== env.INTERNAL_SECRET) {
-                return new Response('Forbidden', { status: 403 })
-            }
-            return getNotifStub().fetch(request)
+			if (internalSecret !== env.INTERNAL_SECRET) {
+				return new Response('Forbidden', { status: 403 })
+			}
+			return getNotifStub().fetch(request)
 		}
 
 		if (url.pathname === '/notifications/read' && request.method === 'POST') {
@@ -82,11 +82,13 @@ export default {
 				const body = await request.json<{ notifId: string }>()
 				notifId = body.notifId
 			}
-			return getNotifStub().fetch(new Request(request.url, {
-				method: 'POST',
-				body: JSON.stringify({ notifId, userId }),
-				headers: { 'Content-Type': 'application/json' },
-			}))
+			return getNotifStub().fetch(
+				new Request(request.url, {
+					method: 'POST',
+					body: JSON.stringify({ notifId, userId }),
+					headers: { 'Content-Type': 'application/json' },
+				}),
+			)
 		}
 
 		if (
@@ -116,11 +118,13 @@ export default {
 			const ip_address = request.headers.get('CF-Connecting-IP') ?? undefined
 			const user_agent = request.headers.get('User-Agent') ?? undefined
 			const { userId } = await request.json<{ userId: string }>()
-			return getNotifStub().fetch(new Request('https://internal/ws-ticket', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ userId, ip_address, user_agent }),
-			}))
+			return getNotifStub().fetch(
+				new Request('https://internal/ws-ticket', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ userId, ip_address, user_agent }),
+				}),
+			)
 		}
 
 		if (url.pathname.startsWith('/intake-form/')) {

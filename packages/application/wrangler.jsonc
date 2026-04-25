@@ -8,7 +8,7 @@
     "ENVIRONMENT": "development",
     "LOG_LEVEL": "debug",
     "DATA_SERVICE_WS_URL": "ws://localhost:8787",
-	"INTERNAL_SECRET": "local-dev-secret"
+    "INTERNAL_SECRET": "local-dev-secret"
   },
   "logpush": true,
   "d1_databases": [
@@ -22,5 +22,11 @@
   ],
   "services": [
     { "binding": "DATA_SERVICE", "service": "start-concepts-data-service" }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "rc_id_bucket",
+      "bucket_name": "release-contact-id"
+    }
   ]
 }

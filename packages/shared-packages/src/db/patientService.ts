@@ -667,6 +667,7 @@ export async function addReleaseContact(
 		phone?: string | null
 		secondaryPhone?: string | null
 		idOnFile?: boolean
+		idFileKey?: string | null
 	},
 ) {
 	const now = new Date()
@@ -1050,6 +1051,7 @@ export async function completeIntakeFormAndCreatePatient(
 				phone: c.phone ?? null,
 				secondaryPhone: c.secondaryPhone ?? null,
 				idOnFile: c.idOnFile ?? false,
+				idFileKey: c.idFileKey ?? null,
 				createdAt: now,
 				updatedAt: now,
 			})

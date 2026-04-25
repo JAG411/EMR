@@ -158,7 +158,7 @@ function LoginPage() {
 						)}
 					</form>
 
-					{role === 'parent' && (
+					{/* {role === 'parent' && (
 						<p className="text-center text-sm text-muted-foreground">
 							Don't have an account?{' '}
 							<Link
@@ -168,7 +168,7 @@ function LoginPage() {
 								Sign up
 							</Link>
 						</p>
-					)}
+					)} */}
 				</div>
 			</div>
 		</div>
