@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import PinInput from '@/components/PinInput'
-import gencare_logo from '../../assets/images/gencare_logo.jpg'
 import { resetPassword } from '../../auth'
 
 export const Route = createFileRoute('/_auth/newPassword')({
@@ -59,11 +58,6 @@ function RouteComponent() {
 		<div className="flex min-h-screen items-center justify-center bg-background px-4">
 			<div className="w-full max-w-sm">
 				<div className="mb-8 flex flex-col items-center text-center">
-					<img
-						src={gencare_logo}
-						alt="GenCare"
-						className="h-16 w-auto rounded-lg object-contain"
-					/>
 					<h1 className="mt-4 text-2xl font-bold text-foreground">
 						Set new PIN
 					</h1>

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import gencare_logo from '../../assets/images/gencare_logo.jpg'
 import { requestPasswordReset } from '../../auth'
 
 export const Route = createFileRoute('/_auth/resetPassword')({
@@ -40,13 +39,6 @@ function ResetPasswordPage() {
 		return (
 			<div className="flex min-h-screen items-center justify-center bg-background px-4">
 				<div className="w-full max-w-sm">
-					<div className="mb-8 flex flex-col items-center text-center">
-						<img
-							src={gencare_logo}
-							alt="GenCare"
-							className="h-16 w-auto rounded-lg object-contain"
-						/>
-					</div>
 					<div className="rounded-xl border border-border bg-card p-8 shadow-sm space-y-4 text-center">
 						<div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary/10">
 							<svg
@@ -87,11 +79,6 @@ function ResetPasswordPage() {
 		<div className="flex min-h-screen items-center justify-center bg-background px-4">
 			<div className="w-full max-w-sm">
 				<div className="mb-8 flex flex-col items-center text-center">
-					<img
-						src={gencare_logo}
-						alt="GenCare"
-						className="h-16 w-auto rounded-lg object-contain"
-					/>
 					<h1 className="mt-4 text-2xl font-bold text-foreground">
 						Reset your PIN
 					</h1>

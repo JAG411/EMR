@@ -1,6 +1,5 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useState } from 'react'
-import gencare_logo from '../assets/images/gencare_logo.jpg'
 import { signOut } from '../auth'
 import { NotificationBell } from './NotificationBell'
 import { ThemeToggle } from './theme-toggle'
@@ -34,12 +33,8 @@ export default function Header() {
 
 	return (
 		<header className="p-4 flex items-center bg-gray-800 text-white shadow-lg">
-			<button onClick={() => navigate({ to: '/dashboard' })} type="button">
-				<img
-					src={gencare_logo}
-					alt="GenCare Logo"
-					className="h-12 w-32 ml-4 mr-4"
-				/>
+			<button onClick={() => navigate({ to: '/dashboard' })} type="button" className="ml-4 mr-4 text-lg font-semibold tracking-tight">
+				EMR
 			</button>
 			<ThemeToggle />
 			{showLoginLink && (

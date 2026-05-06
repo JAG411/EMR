@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import gencare_logo from '../../assets/images/gencare_logo.jpg'
 import { signIn } from '../../auth'
 
 export const Route = createFileRoute('/_auth/resendEmail')({
@@ -59,13 +58,6 @@ function ResendEmailPage() {
 	return (
 		<div className="flex min-h-screen items-center justify-center bg-background px-4">
 			<div className="w-full max-w-sm">
-				<div className="mb-8 flex flex-col items-center text-center">
-					<img
-						src={gencare_logo}
-						alt="GenCare"
-						className="h-16 w-auto rounded-lg object-contain"
-					/>
-				</div>
 
 				<div className="rounded-xl border border-border bg-card p-8 shadow-sm">
 					{!sentEmail ? (
