@@ -2,13 +2,17 @@ import { env } from 'cloudflare:workers'
 import { getAuth } from '@start-concepts/shared-packages/auth'
 import { getDB } from '@start-concepts/shared-packages/database'
 import {
+	consumeEmailVerificationCode,
+	insertEmailVerificationCode,
+} from '@start-concepts/shared-packages/db/emailVerification'
+import {
 	listParentUsers,
 	saveIntakeFormDraft,
 } from '@start-concepts/shared-packages/db/patients'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { authMiddleware } from '../middleware/auth'
@@ -27,6 +31,43 @@ const loadParentUsersFn = createServerFn()
 	.handler(async () => {
 		await requireStaff()
 		return listParentUsers(getDB(env.DB))
+	})
+
+const sendVerificationCodeFn = createServerFn({ method: 'POST' })
+	.middleware([authMiddleware])
+	.inputValidator((d: { email: string }) => d)
+	.handler(async ({ data }) => {
+		await requireStaff()
+		const code = Math.floor(100000 + Math.random() * 900000).toString()
+		await insertEmailVerificationCode(getDB(env.DB), data.email, code)
+		console.log(`Sending email to ${data.email}`)
+		await fetch('https://api.resend.com/emails', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+			},
+			body: JSON.stringify({
+				from: 'resend@brainchildeducation.com',
+				to: data.email,
+				subject: 'Your verification code',
+				text: `Your verification code is: ${code}\n\nThis code expires in 10 minutes.`,
+			}),
+		})
+	})
+
+const verifyEmailCodeFn = createServerFn({ method: 'POST' })
+	.middleware([authMiddleware])
+	.inputValidator((d: { email: string; code: string }) => d)
+	.handler(async ({ data }) => {
+		await requireStaff()
+		const valid = await consumeEmailVerificationCode(
+			getDB(env.DB),
+			data.email,
+			data.code,
+		)
+		if (!valid) throw new Error('Invalid or expired verification code')
+		return { verified: true }
 	})
 
 const createParentFn = createServerFn({ method: 'POST' })
@@ -82,22 +123,34 @@ export const Route = createFileRoute('/staff/intake/new')({
 	loader: async () => loadParentUsersFn(),
 })
 
+const RESEND_COOLDOWN = 30
+
 function IntakeNewPage() {
 	const parents = Route.useLoaderData() as ParentUser[]
 	const navigate = useNavigate()
 
-	const [mode, setMode] = useState<'existing' | 'new'>('existing')
+	const [mode, setMode] = useState<'existing' | 'new'>('new')
 
 	// Existing parent state
 	const [search, setSearch] = useState('')
 	const [selectedId, setSelectedId] = useState<string | null>(null)
 
 	// New parent state
+	const [step, setStep] = useState<'info' | 'verify' | 'pin'>('info')
 	const [name, setName] = useState('')
 	const [email, setEmail] = useState('')
+	const [verifyCode, setVerifyCode] = useState('')
+	const [verifyCooldown, setVerifyCooldown] = useState(0)
 	const [pin, setPin] = useState('')
 	const [error, setError] = useState<string | null>(null)
 	const [submitting, setSubmitting] = useState(false)
+
+	useEffect(() => {
+		if (verifyCooldown > 0) {
+			const t = setTimeout(() => setVerifyCooldown(v => v - 1), 1000)
+			return () => clearTimeout(t)
+		}
+	}, [verifyCooldown])
 
 	const filtered = parents.filter(
 		p =>
@@ -112,6 +165,50 @@ function IntakeNewPage() {
 			to: '/writeForm',
 			search: { formId, assignedTo: userId },
 		})
+	}
+
+	async function handleSendCode(e: React.FormEvent) {
+		e.preventDefault()
+		setError(null)
+		setSubmitting(true)
+		try {
+			await sendVerificationCodeFn({ data: { email: email.trim() } })
+			setStep('verify')
+			setVerifyCooldown(RESEND_COOLDOWN)
+		} catch (err) {
+			setError(err instanceof Error ? err.message : 'Something went wrong')
+		} finally {
+			setSubmitting(false)
+		}
+	}
+
+	async function handleResendCode() {
+		setError(null)
+		setSubmitting(true)
+		try {
+			await sendVerificationCodeFn({ data: { email: email.trim() } })
+			setVerifyCooldown(RESEND_COOLDOWN)
+		} catch (err) {
+			setError(err instanceof Error ? err.message : 'Something went wrong')
+		} finally {
+			setSubmitting(false)
+		}
+	}
+
+	async function handleVerifyCode(e: React.FormEvent) {
+		e.preventDefault()
+		setError(null)
+		setSubmitting(true)
+		try {
+			await verifyEmailCodeFn({
+				data: { email: email.trim(), code: verifyCode.trim() },
+			})
+			setStep('pin')
+		} catch (err) {
+			setError(err instanceof Error ? err.message : 'Something went wrong')
+		} finally {
+			setSubmitting(false)
+		}
 	}
 
 	async function handleCreate(e: React.FormEvent) {
@@ -142,17 +239,6 @@ function IntakeNewPage() {
 			<div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 p-1 mb-6 gap-1">
 				<button
 					type="button"
-					onClick={() => setMode('existing')}
-					className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-						mode === 'existing'
-							? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white'
-							: 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
-					}`}
-				>
-					Existing parent
-				</button>
-				<button
-					type="button"
 					onClick={() => setMode('new')}
 					className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
 						mode === 'new'
@@ -161,6 +247,17 @@ function IntakeNewPage() {
 					}`}
 				>
 					New parent
+				</button>
+				<button
+					type="button"
+					onClick={() => setMode('existing')}
+					className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+						mode === 'existing'
+							? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white'
+							: 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+					}`}
+				>
+					Existing parent
 				</button>
 			</div>
 
@@ -226,8 +323,8 @@ function IntakeNewPage() {
 						</Button>
 					</div>
 				</div>
-			) : (
-				<form onSubmit={handleCreate} className="space-y-5">
+			) : step === 'info' ? (
+				<form onSubmit={handleSendCode} className="space-y-5">
 					<div>
 						<label
 							htmlFor="new-parent-name"
@@ -266,6 +363,106 @@ function IntakeNewPage() {
 						/>
 					</div>
 
+					{error && (
+						<p className="text-sm text-red-600 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 px-3 py-2">
+							{error}
+						</p>
+					)}
+
+					<div className="flex gap-3 pt-1">
+						<Button
+							plain
+							type="button"
+							onClick={() => navigate({ to: '/dashboard' })}
+						>
+							Cancel
+						</Button>
+						<Button
+							type="submit"
+							disabled={submitting || !name.trim() || !email.trim()}
+						>
+							{submitting ? 'Sending…' : 'Send verification code'}
+						</Button>
+					</div>
+				</form>
+			) : step === 'verify' ? (
+				<form onSubmit={handleVerifyCode} className="space-y-5">
+					<p className="text-sm text-zinc-500">
+						A 6-digit code was sent to{' '}
+						<span className="font-medium text-zinc-700 dark:text-zinc-300">
+							{email}
+						</span>
+						. Enter it below to continue.
+					</p>
+
+					<div>
+						<label
+							htmlFor="verify-code"
+							className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
+						>
+							Verification code
+						</label>
+						<Input
+							id="verify-code"
+							type="text"
+							inputMode="numeric"
+							pattern="\d{6}"
+							maxLength={6}
+							value={verifyCode}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+							}
+							placeholder="000000"
+							required
+						/>
+					</div>
+
+					{error && (
+						<p className="text-sm text-red-600 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 px-3 py-2">
+							{error}
+						</p>
+					)}
+
+					<div className="flex gap-3 pt-1 items-center">
+						<Button
+							plain
+							type="button"
+							onClick={() => {
+								setStep('info')
+								setVerifyCode('')
+								setError(null)
+							}}
+						>
+							Back
+						</Button>
+						<Button
+							type="submit"
+							disabled={submitting || verifyCode.length !== 6}
+						>
+							{submitting ? 'Verifying…' : 'Verify'}
+						</Button>
+						<button
+							type="button"
+							disabled={submitting || verifyCooldown > 0}
+							onClick={handleResendCode}
+							className="ml-auto text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							{verifyCooldown > 0
+								? `Resend in ${verifyCooldown}s`
+								: 'Resend code'}
+						</button>
+					</div>
+				</form>
+			) : (
+				<form onSubmit={handleCreate} className="space-y-5">
+					<p className="text-sm text-zinc-500">
+						Email verified for{' '}
+						<span className="font-medium text-zinc-700 dark:text-zinc-300">
+							{email}
+						</span>
+						. Set a temporary PIN for {name}.
+					</p>
+
 					<div>
 						<label
 							htmlFor="new-parent-pin"
@@ -301,16 +498,14 @@ function IntakeNewPage() {
 						<Button
 							plain
 							type="button"
-							onClick={() => navigate({ to: '/dashboard' })}
+							onClick={() => {
+								setStep('verify')
+								setError(null)
+							}}
 						>
-							Cancel
+							Back
 						</Button>
-						<Button
-							type="submit"
-							disabled={
-								submitting || !name.trim() || !email.trim() || pin.length !== 6
-							}
-						>
+						<Button type="submit" disabled={submitting || pin.length !== 6}>
 							{submitting ? 'Creating…' : 'Create & start intake'}
 						</Button>
 					</div>

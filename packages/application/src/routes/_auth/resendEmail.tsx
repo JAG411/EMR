@@ -7,13 +7,15 @@ export const Route = createFileRoute('/_auth/resendEmail')({
 	component: ResendEmailPage,
 })
 
-const COOLDOWN_SECONDS = 60
+const BASE_COOLDOWN = 60
+const MAX_COOLDOWN = 600
 
 function ResendEmailPage() {
 	const [isLoading, setIsLoading] = useState(false)
 	const [sentEmail, setSentEmail] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 	const [cooldownRemaining, setCooldownRemaining] = useState(0)
+	const [sendCount, setSendCount] = useState(0)
 
 	useEffect(() => {
 		if (cooldownRemaining > 0) {
@@ -40,8 +42,12 @@ function ResendEmailPage() {
 			if (result.error) {
 				setError(result.error.message ?? null)
 			} else {
+				const nextCount = sendCount + 1
+				setSendCount(nextCount)
 				setSentEmail(true)
-				setCooldownRemaining(COOLDOWN_SECONDS)
+				setCooldownRemaining(
+					Math.min(BASE_COOLDOWN * 2 ** (nextCount - 1), MAX_COOLDOWN),
+				)
 			}
 		} catch (err) {
 			setError('An unexpected error occurred. Please try again.')

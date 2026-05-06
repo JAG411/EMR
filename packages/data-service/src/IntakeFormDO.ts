@@ -163,26 +163,26 @@ export class IntakeFormDO extends DurableObject<Env> {
 		}
 
 		// Emails to parent + creating staff member
-		// await Promise.allSettled([
-		//     sendEmail(
-		//         this.env.RESEND_API_KEY,
-		//         result.parent_email,
-		//         'Reminder: Incomplete Intake Form',
-		//         `Dear ${result.parent_name},\n\nYour intake form has been incomplete for over 24 hours. Please log in to complete it.\n\nBest regards,\nThe GenCare Team`,
-		//     ),
-		//     result.creator_email
-		//         ? sendEmail(
-		//                 this.env.RESEND_API_KEY,
-		//                 result.creator_email,
-		//                 `Notification: Incomplete Intake Form for ${result.parent_name}`,
-		//                 `Dear ${result.creator_name ?? 'there'},\n\nThe intake form assigned to ${result.parent_name} (${result.parent_email}) has been incomplete for over 24 hours.\n\nBest regards,\nThe GenCare Team`,
-		//             )
-		//         : null,
-		// ])
+		await Promise.allSettled([
+		    // sendEmail(
+		    //     this.env.RESEND_API_KEY,
+		    //     result.parent_email,
+		    //     'Reminder: Incomplete Intake Form',
+		    //     `Dear ${result.parent_name},\n\nYour intake form has been incomplete for over 24 hours. Please log in to complete it.\n\nBest regards,\nThe GenCare Team`,
+		    // ),
+		    result.creator_email
+		        ? sendEmail(
+		                this.env.RESEND_API_KEY,
+		                result.creator_email,
+		                `Notification: Incomplete Intake Form for ${result.parent_name}`,
+		                `Dear ${result.creator_name ?? 'there'},\n\nThe intake form assigned to ${result.parent_name} (${result.parent_email}) has been incomplete for over 24 hours.\n\nBest regards,\nThe GenCare Team`,
+		            )
+		        : null,
+		])
 
 		// Reschedule for another 24h so this repeats daily until completed
 		// await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 60 * 24)
-		await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 5) // Reschedule for another 5 minutes (testing)
+		// await this.ctx.storage.setAlarm(Date.now() + 1000 * 60 * 5) // Reschedule for another 5 minutes (testing)
 	}
 }
 

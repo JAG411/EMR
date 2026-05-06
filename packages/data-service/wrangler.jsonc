@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "ENVIRONMENT": "development",
-    "INTERNAL_SECRET": "local-dev-secret"
+    // "INTERNAL_SECRET": "local-dev-secret"
   },
   "d1_databases": [
     {

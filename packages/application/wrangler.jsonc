@@ -7,8 +7,8 @@
   "vars": {
     "ENVIRONMENT": "development",
     "LOG_LEVEL": "debug",
-    "DATA_SERVICE_WS_URL": "ws://localhost:8787",
-    "INTERNAL_SECRET": "local-dev-secret"
+    // "DATA_SERVICE_WS_URL": "ws://localhost:8787",
+    // "INTERNAL_SECRET": "local-dev-secret"
   },
   "logpush": true,
   "d1_databases": [

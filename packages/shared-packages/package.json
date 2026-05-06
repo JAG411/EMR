@@ -46,6 +46,10 @@
 			"types": "./dist/db/patientService.d.ts",
 			"import": "./dist/db/patientService.js"
 		},
+		"./db/emailVerification": {
+			"types": "./dist/db/emailVerification.d.ts",
+			"import": "./dist/db/emailVerification.js"
+		},
 		"./validation_schemas/intakeForm": {
 			"types": "./dist/validation_schemas/intakeForm.d.ts",
 			"import": "./dist/validation_schemas/intakeForm.js"
